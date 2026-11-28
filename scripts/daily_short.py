@@ -11,6 +11,8 @@ from PIL import Image, ImageDraw, ImageFilter
 sys.path.insert(0, os.path.dirname(__file__))
 import audio as A
 import weekly_shorts as WS  # shared drawing helpers (fonts, colours, art loader)
+import pantry_score as PS     # 팬트리 스코어 (5 x 20 points)
+import pantry_badges as PB    # shield badge, achievement toast, thumbnail
 
 ROOT = WS.ROOT
 OUT = os.path.join(ROOT, "docs", "daily")
@@ -224,7 +226,7 @@ def stamp(text, color):
     return tmp.rotate(-8, resample=Image.BICUBIC, expand=True)
 
 
-def render(g, art, today, out_mp4, out_cover, no=None):
+def render(g, art, today, out_mp4, out_cover, no=None, sc=None):
     bg = WS.build_bg()
     voice_wav = out_mp4 + ".voice.wav"
     vdur = make_voice(narration_text(g), voice_wav)
@@ -238,6 +240,7 @@ def render(g, art, today, out_mp4, out_cover, no=None):
     st = stamp("역대 최저가!", PINK) if low else stamp(f"-{g['off']}% 할인 중", BLUE)
     vl = verdict_lines(g)
     ev = next_event(today)
+    toast = PB.achievement(sc["grade"], sc["total"]) if sc else None
     T_HOOK, T_CARD, T_VERD, T_OUT = 1.7, 5.6, 2.4, 3.0
     if vdur:
         T_OUT = max(T_OUT, vdur + 0.3 + 0.8 - (T_HOOK + T_CARD + T_VERD))
@@ -271,8 +274,10 @@ def render(g, art, today, out_mp4, out_cover, no=None):
             text_c(img, 880, hook2, f(92, True), YEL, ease((t - 0.35) / 0.3) * a)
             text_c(img, 1060, tag, f(44, True), (150, 170, 230), a)
         if t1 <= t < t3 + 0.2:
-            text_c(img, 170, hook1, f(66, True), WHITE)
-            text_c(img, 260, hook2, f(50, True), YEL)
+            hk = 1 - ease((t - t2 - 0.05) / 0.25) if (toast is not None and t >= t2) else 1
+            if hk > 0:
+                text_c(img, 170, hook1, f(66, True), WHITE, hk)
+                text_c(img, 260, hook2, f(50, True), YEL, hk)
             p = ease((t - t1) / 0.45)
             fade = 1 - ease((t - t3 + 0.1) / 0.3) if t > t3 - 0.1 else 1
             c = card if fade >= 1 else card.copy()
@@ -291,6 +296,12 @@ def render(g, art, today, out_mp4, out_cover, no=None):
                 img.alpha_composite(layer)
                 text_c(img, 1590, vl[0], f(64, True), YEL, b)
                 text_c(img, 1690, vl[1], f(54, True), WHITE, b)
+                if toast is not None and t >= t2 + 0.1:
+                    k = ease((t - t2 - 0.1) / 0.35)
+                    tt = toast if fade >= 1 else toast.copy()
+                    if fade < 1:
+                        tt.putalpha(Image.eval(toast.getchannel("A"), lambda v: int(v * fade)))
+                    img.alpha_composite(tt, ((W - toast.width) // 2, int(-200 + 300 * k)))
         if t >= t3:
             a = ease((t - t3) / 0.5)
             text_c(img, 560, "매일 밤 9시", f(72, True), WHITE, a)
@@ -328,6 +339,9 @@ def render(g, art, today, out_mp4, out_cover, no=None):
     A.place(buf, A.sfx_coin(), T_HOOK + 0.5, 0.35)
     A.place(buf, A.sfx_ding(), T_HOOK + 1.25, 0.4)
     A.place(buf, A.sfx_whoosh(0.35), T_HOOK + T_CARD, 0.35)
+    if toast is not None:
+        A.place(buf, A.sfx_ding(), T_HOOK + T_CARD + 0.3, 0.5)
+        A.place(buf, A.sfx_coin(), T_HOOK + T_CARD + 0.42, 0.3)
     A.place(buf, A.sfx_whoosh(0.4), T_HOOK + T_CARD + T_VERD, 0.4)
     A.place(buf, A.sfx_coin(), T_HOOK + T_CARD + T_VERD + 0.5, 0.35)
     wav = out_mp4 + ".wav"; A.finish(buf, wav)
@@ -337,7 +351,7 @@ def render(g, art, today, out_mp4, out_cover, no=None):
     return dur
 
 
-def texts(g, today, no=None):
+def texts(g, today, no=None, sc=None):
     name = g["name"]
     low = is_low(g)
     title = (f"{name} 역대 최저가! 지금 {won(g['price'])} (-{g['off']}%)" if low
@@ -351,6 +365,11 @@ def texts(g, today, no=None):
         lines.append(f"📉 역대 최저가 약 {won(g['low_krw'])}" + (" → 지금이 최저가 수준!" if low else ""))
     if g.get("rating"):
         lines.append(f"👍 스팀 평가 {g['rating']}% (리뷰 {g.get('reviews', 0):,}개)")
+    if sc:
+        weak, good, verdict = PS.reasons(sc)
+        lines.append(f"🏆 팬트리 스코어 {sc['total']}점 ({sc['grade']}등급) · 판정: {verdict}")
+        if weak:
+            lines.append("   아쉬운 점: " + " · ".join(weak[:3]))
     ev = next_event(today)
     if ev:
         lines.append(f"📅 {ev}")
@@ -372,15 +391,26 @@ def main():
         print("no game picked"); sys.exit(1)
     art = WS.load_art(g["app"])
     ds = today.isoformat()
+    try:
+        sc = PS.score(g, PS.fetch_extra(g["app"]))
+    except Exception as e:
+        print("score failed", e); sc = None
     mp4 = os.path.join(OUT, f"{ds}.mp4"); cover = os.path.join(OUT, f"{ds}.jpg")
     prev = [h for h in history if h.get("date") != ds]
     no = next((h.get("no") for h in history if h.get("date") == ds and h.get("no")), None) or \
         max([h.get("no", 0) for h in prev] + [len(prev)]) + 1
-    dur = render(g, art, today, mp4, cover, no)
-    title, caption = texts(g, today, no)
+    dur = render(g, art, today, mp4, cover, no, sc)
+    thumb = os.path.join(OUT, f"{ds}_thumb.jpg")
+    try:
+        PB.short_thumb(g, sc, no, thumb, low=is_low(g), verdict=PS.reasons(sc)[2] if sc else None)
+    except Exception as e:
+        print("thumbnail failed", e); thumb = None
+    title, caption = texts(g, today, no, sc)
     info = {"date": ds, "video": f"{PAGES}/daily/{ds}.mp4", "cover": f"{PAGES}/daily/{ds}.jpg", "duration": round(dur, 1),
             "title": title, "caption": caption, "game": g["name"], "app": g["app"], "price": g["price"], "regular": g["regular"],
-            "off": g["off"], "low_krw": g.get("low_krw"), "is_low": is_low(g), "no": no}
+            "off": g["off"], "low_krw": g.get("low_krw"), "is_low": is_low(g), "no": no,
+            "thumb": f"{PAGES}/daily/{ds}_thumb.jpg" if thumb else None,
+            "score": {k: sc[k] for k in ("total", "grade", "s", "ko", "deck", "hours", "won_per_hour", "ccu")} if sc else None}
     for path in (os.path.join(OUT, f"{ds}.json"), os.path.join(OUT, "latest.json")):
         with open(path, "w", encoding="utf-8") as fh:
             json.dump(info, fh, ensure_ascii=False, indent=1)
@@ -394,7 +424,7 @@ def main():
     # keep the repo small: only the last 14 daily videos
     vids = sorted(x for x in os.listdir(OUT) if x.endswith(".mp4"))
     for old in vids[:-14]:
-        for ext in (".mp4", ".jpg", ".json"):
+        for ext in (".mp4", ".jpg", ".json", "_thumb.jpg"):
             pth = os.path.join(OUT, old[:-4] + ext)
             if os.path.exists(pth):
                 os.remove(pth)

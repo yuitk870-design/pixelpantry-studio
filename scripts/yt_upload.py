@@ -96,6 +96,23 @@ def upload(token, path, title, desc, tags, privacy, category="20", publish_at=No
     return r2.json()
 
 
+def set_thumbnail(token, video_id, path):
+    """Custom thumbnail (needs a verified channel). Failure is only a warning."""
+    try:
+        with open(path, "rb") as fh:
+            data = fh.read()
+        r = requests.post("https://www.googleapis.com/upload/youtube/v3/thumbnails/set",
+                          params={"videoId": video_id, "uploadType": "media"},
+                          headers={"Authorization": f"Bearer {token}", "Content-Type": "image/jpeg"},
+                          data=data, timeout=60)
+        if r.status_code in (200, 201):
+            print("thumbnail set")
+        else:
+            print(f"thumbnail warning {r.status_code}: {r.text[:300]}")
+    except Exception as e:
+        print("thumbnail warning", e)
+
+
 def add_to_playlist(token, playlist_id, video_id):
     r = requests.post(
         f"{API}/playlistItems",
@@ -119,6 +136,7 @@ def main():
     p.add_argument("--tags", default="")
     p.add_argument("--privacy", default="private", choices=["private", "unlisted", "public"])
     p.add_argument("--playlist", default="")
+    p.add_argument("--thumbnail", default="", help="jpg under 2MB")
     p.add_argument("--publish-at", default="", help="ISO time with offset, e.g. 2026-11-27T21:00:00+09:00")
     a = p.parse_args()
 
@@ -151,6 +169,8 @@ def main():
     vid = video["id"]
     status = video.get("status", {}).get("privacyStatus")
     print(f"uploaded: https://www.youtube.com/shorts/{vid} (privacy: {status}, publishAt: {publish_at})")
+    if a.thumbnail and os.path.exists(a.thumbnail):
+        set_thumbnail(token, vid, a.thumbnail)
     if a.playlist:
         add_to_playlist(token, a.playlist, vid)
     out = os.environ.get("GITHUB_OUTPUT")

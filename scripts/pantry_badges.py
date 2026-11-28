@@ -1,0 +1,165 @@
+"""팬트리 스코어 visuals: pixel shield badge (thumbnails), achievement toast (inside videos),
+and the daily short thumbnail."""
+import io, os
+import requests
+from PIL import Image, ImageDraw, ImageFont
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+GAL = os.path.join(ROOT, "assets", "fonts", "Galmuri11-Bold.ttf")
+NK = "/usr/share/fonts/opentype/noto/NotoSansCJK-Black.ttc"
+if not os.path.exists(NK):
+    NK = "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc"
+f = lambda s: ImageFont.truetype(NK, s)
+g11 = lambda s: ImageFont.truetype(GAL, s)
+
+NAVY = (42, 34, 64); CREAM = (255, 243, 220); CREAM2 = (250, 233, 202); WHITE = (255, 255, 255)
+BLACK = (16, 12, 24); PINK = (255, 90, 95); YEL = (255, 201, 60)
+GRAD = {  # light, main, glow
+    "S": ((255, 240, 120), (255, 140, 0), (255, 200, 40)),
+    "A": ((150, 235, 255), (40, 110, 255), (80, 180, 255)),
+    "B": ((170, 255, 170), (20, 160, 90), (60, 210, 120)),
+    "C": ((230, 225, 235), (130, 120, 145), (170, 160, 180)),
+}
+UA = {"User-Agent": "Mozilla/5.0 (PixelPantry)"}
+
+SHIELD = [
+    "....XXXXXXXXXXXXXXXX....",
+    "..XXooooooooooooooooXX..",
+    ".XooooooooooooooooooooX.",
+    "XooHHHHHHHHHHHHHHHHHHooX",
+    "XoHHHHHHHHHHHHHHHHHHHHoX",
+    "XoHHHHHHHHHHHHHHHHHHHHoX",
+] + ["XoffffffffffffffffffffoX"] * 9 + [
+    ".XoffffffffffffffffffoX.",
+    ".XoffffffffffffffffffoX.",
+    "..XoffffffffffffffffoX..",
+    "..XoffffffffffffffffoX..",
+    "...XoffffffffffffffoX...",
+    "....XoffffffffffffoX....",
+    ".....XoffffffffffoX.....",
+    "......XooffffffooX......",
+    ".......XXooooooXX.......",
+    ".........XXXXXX.........",
+]
+
+
+def pixel_shield(grade, score, PX=12):
+    """RGBA pixel shield with the grade letter and a '82점' ribbon."""
+    top, bot, _ = GRAD[grade]
+    w, h = len(SHIELD[0]), len(SHIELD)
+    small = Image.new("RGBA", (w + 8, h + 6), (0, 0, 0, 0))
+    sp = small.load()
+    for y, row in enumerate(SHIELD):
+        for x, c in enumerate(row):
+            col = {"X": BLACK, "o": WHITE, "H": top, "f": bot}.get(c)
+            if col:
+                sp[x + 2, y + 1] = col + (255,)
+    for (x, y) in [(w + 1, 2), (w + 4, 9), (0, 22)]:  # sparkles
+        for dx, dy in [(0, -1), (0, 1), (-1, 0), (1, 0), (0, 0)]:
+            sp[x + dx + 2, y + dy + 1] = (255, 230, 90, 255)
+    big = small.resize((small.width * PX, small.height * PX), Image.NEAREST)
+    ImageDraw.Draw(big).text(((2 + w / 2) * PX, (1 + 13.5) * PX), grade, font=g11(15 * PX), fill=WHITE, anchor="mm",
+                             stroke_width=PX // 2 + 2, stroke_fill=BLACK)
+    rib_w, rib_h = int(28 * PX), int(7.5 * PX)
+    im = Image.new("RGBA", (max(big.width, rib_w) + 10, big.height - 3 * PX + rib_h + 10), (0, 0, 0, 0))
+    im.alpha_composite(big, (0, 0))
+    d = ImageDraw.Draw(im)
+    bx0, by0 = (2 + w // 2) * PX - rib_w // 2, big.height - 3 * PX
+    d.rectangle([bx0, by0, bx0 + rib_w, by0 + rib_h], fill=NAVY, outline=BLACK, width=max(3, PX // 2))
+    d.text((bx0 + rib_w / 2, by0 + rib_h / 2 + 2), f"{score}점", font=g11(int(PX * 5)), fill=(255, 214, 10), anchor="mm")
+    return im
+
+
+def achievement(grade, score, W=760, H=170):
+    """RGBA 'achievement unlocked' toast."""
+    top, bot, glow = GRAD[grade]
+    im = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    d.rounded_rectangle([0, 0, W - 1, H - 1], H // 2, fill=(22, 20, 32, 255), outline=glow, width=6)
+    d.ellipse([18, 18, H - 18, H - 18], fill=bot, outline=WHITE, width=6)
+    cup = Image.new("RGBA", (16, 16), (0, 0, 0, 0)); c = ImageDraw.Draw(cup)
+    c.rectangle([4, 2, 11, 8], fill=WHITE); c.rectangle([2, 3, 3, 6], fill=WHITE); c.rectangle([12, 3, 13, 6], fill=WHITE)
+    c.rectangle([7, 9, 8, 11], fill=WHITE); c.rectangle([5, 12, 10, 13], fill=WHITE)
+    cup = cup.resize((96, 96), Image.NEAREST)
+    im.alpha_composite(cup, (H // 2 - 48, H // 2 - 50))
+    d.text((H + 10, 50), "업적 달성!", font=g11(34), fill=(180, 175, 200), anchor="lm")
+    d.text((H + 10, 112), f"팬트리 스코어 {grade}", font=f(54), fill=WHITE, anchor="lm")
+    d.text((W - 50, 112), f"{score}", font=f(64), fill=glow, anchor="rm")
+    return im
+
+
+# ---------- daily short thumbnail ----------
+def tall_art(app):
+    base = f"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/{app}/"
+    for n in ("library_600x900_2x.jpg", "library_600x900.jpg", "capsule_616x353.jpg", "header.jpg"):
+        try:
+            r = requests.get(base + n, headers=UA, timeout=30)
+            if r.ok and r.headers.get("content-type", "").startswith("image"):
+                return Image.open(io.BytesIO(r.content)).convert("RGB")
+        except Exception:
+            pass
+    return None
+
+
+def checker(w, h, g=40):
+    im = Image.new("RGB", (w, h), CREAM); d = ImageDraw.Draw(im)
+    for y in range(0, h, g):
+        for x in range(0, w, g):
+            if (x // g + y // g) % 2 == 0:
+                d.rectangle([x, y, x + g - 1, y + g - 1], fill=CREAM2)
+    return im
+
+
+def cover(im, w, h, top=0.1):
+    s = max(w / im.width, h / im.height)
+    r = im.resize((int(im.width * s + 0.5), int(im.height * s + 0.5)), Image.LANCZOS)
+    x0 = (r.width - w) // 2; y0 = int((r.height - h) * top)
+    return r.crop((x0, y0, x0 + w, y0 + h))
+
+
+def fit(d, text, size, maxw, minsize=50):
+    while size > minsize and d.textlength(text, font=f(size)) > maxw:
+        size -= 2
+    if d.textlength(text, font=f(size)) > maxw:
+        while len(text) > 1 and d.textlength(text + "…", font=f(size)) > maxw:
+            text = text[:-1]
+        text += "…"
+    return text, f(size)
+
+
+def short_thumb(g, sc, no, out_path, low=False, verdict=None):
+    """1080x1920 thumbnail: game art on top, brand cream bottom, -% stamp, pixel shield score badge."""
+    W, H = 1080, 1920
+    im = checker(W, H).convert("RGBA")
+    art = tall_art(g["app"])
+    if art is not None:
+        top = cover(art, W, 1240).convert("RGBA")
+        mask = Image.new("L", (W, 1240), 255); md = ImageDraw.Draw(mask)
+        for yy in range(1000, 1240):
+            md.line([(0, yy), (W, yy)], fill=int(255 * (1240 - yy) / 240))
+        im.paste(top, (0, 0), mask)
+    shade = Image.new("RGBA", (W, 420), (0, 0, 0, 0)); sd = ImageDraw.Draw(shade)
+    for yy in range(420):
+        sd.line([(0, yy), (W, yy)], fill=(0, 0, 0, int(150 * (1 - yy / 420))))
+    im.alpha_composite(shade, (0, 0))
+    d = ImageDraw.Draw(im)
+    tag = f"오늘의 스팀 특가 #{no}" if no else "오늘의 스팀 특가"
+    d.rounded_rectangle([150, 110, 930, 240], 65, fill=YEL, outline=NAVY, width=6)
+    d.text((540, 175), tag, font=f(70), fill=NAVY, anchor="mm")
+    sp = Image.new("RGBA", (640, 300), (0, 0, 0, 0)); spd = ImageDraw.Draw(sp)
+    spd.rounded_rectangle([20, 20, 620, 280], 55, fill=PINK, outline=WHITE, width=12)
+    spd.text((320, 150), f"-{g['off']}%", font=f(190), fill=WHITE, anchor="mm")
+    sp = sp.rotate(-6, expand=True, resample=Image.BICUBIC)
+    im.alpha_composite(sp, ((W - sp.width) // 2, 930))
+    if sc:
+        b = pixel_shield(sc["grade"], sc["total"], PX=10)
+        im.alpha_composite(b, (W - b.width - 25, 470))
+    d = ImageDraw.Draw(im)
+    name, fn = fit(d, g["name"], 96, 980)
+    d.text((540, 1380), name, font=fn, fill=NAVY, anchor="mm")
+    d.text((540, 1545), "₩{:,}".format(int(round(g["price"]))), font=f(160), fill=PINK, anchor="mm", stroke_width=7, stroke_fill=NAVY)
+    pill = "역대 최저가!" if low else (f"판정: {verdict}" if verdict else f"{g['off']}% 할인 중")
+    pw = d.textlength(pill, font=f(62)) + 120
+    d.rounded_rectangle([540 - pw / 2, 1680, 540 + pw / 2, 1786], 53, fill=YEL, outline=NAVY, width=5)
+    d.text((540, 1733), pill, font=f(62), fill=NAVY, anchor="mm")
+    d.text((540, 1865), "픽셀팬트리 · @pixelpantryhq", font=g11(36), fill=(150, 140, 160), anchor="mm")
+    im.convert("RGB").save(out_path, quality=92)
