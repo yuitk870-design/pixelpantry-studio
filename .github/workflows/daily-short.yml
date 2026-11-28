@@ -52,4 +52,5 @@ jobs:
           python scripts/yt_upload.py --file "docs/daily/$D.mp4" \
             --title-file docs/daily/latest_title.txt --desc-file docs/daily/latest_caption.txt \
             --tags "스팀할인,스팀세일,게임할인,스팀특가,오늘의특가,픽셀팬트리" \
+            --thumbnail "docs/daily/${D}_thumb.jpg" \
             --publish-at "${D}T21:00:00+09:00"
