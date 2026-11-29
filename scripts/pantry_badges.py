@@ -166,7 +166,7 @@ def short_thumb(g, sc, no, out_path, low=False, verdict=None):
 
 
 # ---------- narrator subtitle (speaker tag + caption box) ----------
-NARRATOR = "픽셀이"
+NARRATOR = "팬찌"  # channel mascot: pixel pantry jar (팬트리 + 찌)
 JAR = [  # tiny pixel pantry-jar mascot: K outline, L lid, B body, E eye, P blush, W shine
     "..KKKKKKKK..",
     ".KLLLLLLLLK.",

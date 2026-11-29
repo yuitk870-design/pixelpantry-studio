@@ -188,14 +188,10 @@ def make_caps(cues, tmp, tag, where):
     """Narrator caption PNGs -> [(png, x, y, start, end)]. where: game (over the trailer), intro, outro."""
     out = []
     for k, (a, b, text) in enumerate(cues):
-        maxw = TR[2] if where == "game" else 1500
-        im = PB.caption(text, maxw=maxw, size=48 if where == "game" else 52)
+        im = PB.caption(text, maxw=1760, size=52)
         pth = os.path.join(tmp, f"cap_{tag}_{k}.png"); im.save(pth)
-        if where == "game":  # right below the trailer, growing downwards
-            out.append((pth, TR[0] + (TR[2] - im.width) // 2, TR[1] + TR[3] + 12, a, b))
-        else:
-            cx, bottom = {"intro": (W // 2, 945), "outro": (W // 2, 1072)}[where]
-            out.append((pth, cx - im.width // 2, bottom - im.height, a, b))
+        bottom = 945 if where == "intro" else 1072  # game/outro: bottom band of the screen
+        out.append((pth, (W - im.width) // 2, bottom - im.height, a, b))
     return out
 
 
@@ -256,7 +252,7 @@ def game_bg(r, rank, week, has_trailer, label):
         if art is not None:
             im.paste(PB.cover(art, w, h, top=0.2), (x, y))
     d.rectangle([x - 6, y - 6, x + w + 6, y + h + 6], outline=NAVY, width=8)
-    PY_ = 1022  # price row centre (captions use 750..975)
+    PY_ = 800  # price row centre, right under the trailer (bottom band 905..1075 is for captions)
     p = f"-{r['off']}%  {won(r['price'])}"
     pw = d.textlength(p, font=f(50)) + 64
     d.rounded_rectangle([60, PY_ - 40, 60 + pw, PY_ + 40], 24, fill=PINK)
@@ -272,12 +268,12 @@ def game_bg(r, rank, week, has_trailer, label):
     d.text((vr - vw / 2, PY_), vt, font=f(42), fill=NAVY if vc == YEL else WHITE, anchor="mm")
     # right panel
     X = 1250
-    sh = PB.pixel_shield(r["grade"], r["total"], PX=7)
-    im.paste(sh, (X - 10, 160), sh)
-    d.text((1860, 175), str(r["total"]), font=f(150), fill=NAVY, anchor="rt")
-    d.text((1860, 345), "/ 100", font=f(36), fill=GRAY, anchor="rt")
-    d.text((1860, 395), "팬트리 스코어", font=g11(30), fill=GRAY, anchor="rt")
-    y = 470
+    sh = PB.pixel_shield(r["grade"], r["total"], PX=6)
+    im.paste(sh, (X - 10, 150), sh)
+    d.text((1860, 155), str(r["total"]), font=f(140), fill=NAVY, anchor="rt")
+    d.text((1860, 315), "/ 100", font=f(34), fill=GRAY, anchor="rt")
+    d.text((1860, 360), "팬트리 스코어", font=g11(28), fill=GRAY, anchor="rt")
+    y = 425
     for lab, v in zip(PS.LABELS, r["s"]):
         d.text((X, y + 21), lab, font=f(30), fill=NAVY, anchor="lm")
         bx0, bx1 = X + 225, X + 545
@@ -286,8 +282,8 @@ def game_bg(r, rank, week, has_trailer, label):
         if v > 0:
             d.rounded_rectangle([bx0 + 5, y + 5, bx0 + 5 + int((bx1 - bx0 - 10) * v / 20), y + 37], 9, fill=col)
         d.text((1860, y + 21), str(v), font=f(36), fill=NAVY, anchor="rm")
-        y += 66
-    y += 14
+        y += 58
+    y += 10
     fn_ = f(28)
     for lab, items, col in (("좋은 점", good[:3], GREEN), ("아쉬운 점", weak[:3], PINK)):
         if not items:
@@ -302,7 +298,7 @@ def game_bg(r, rank, week, has_trailer, label):
             else:
                 rows.append(line); line = it
         rows.append(line)
-        for ln in rows[:2]:
+        for ln in rows[:2 if lab == "좋은 점" and weak else 2][:1 if (lab == "좋은 점" and weak) else 2]:
             d.text((X + 140, y), ln, font=fn_, fill=NAVY, anchor="lt"); y += 40
         y += 8
     return im
