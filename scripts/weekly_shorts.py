@@ -151,9 +151,13 @@ def render(deals, arts, date_str, out_mp4, out_cover):
     bg = build_bg()
     cards = [make_card(d, a, i + 1) for i, (d, a) in enumerate(zip(deals, arts))]
     import tts
-    v_intro, d_intro = tts.say(f"이번 주 스팀 할인 탑 {len(cards)}!")
-    v_cards = [tts.say(f"{i + 1}위, {tts.short_name(d['name'])}!", rate="+25%") for i, d in enumerate(deals[:len(cards)])]
-    v_out, d_out = tts.say("매주 수요일 탑 파이브! 구독하고 받아보세요!", rate="+20%")
+    import pantry_badges as PB
+    txt_intro = f"이번 주 스팀 할인 탑 {len(cards)}!"
+    txt_cards = [f"{i + 1}위, {tts.short_name(d['name'])}!" for i, d in enumerate(deals[:len(cards)])]
+    txt_out = "매주 수요일 탑 파이브! 구독하고 받아보세요!"
+    v_intro, d_intro = tts.say(txt_intro)
+    v_cards = [tts.say(tx, rate="+25%") for tx in txt_cards]
+    v_out, d_out = tts.say(txt_out, rate="+20%")
     voiced = any(v is not None for v, _ in v_cards)
     T_INTRO, T_TITLE, T_CARD, T_OUT = 1.8, 1.6, 2.3, 2.6
     if voiced:
@@ -162,6 +166,16 @@ def render(deals, arts, date_str, out_mp4, out_cover):
         T_OUT = max(T_OUT, d_out + 0.7)
     t_cards0 = T_INTRO + T_TITLE
     dur = t_cards0 + T_CARD * len(cards) + T_OUT
+    cues = []
+    if v_intro is not None:
+        cues.append((T_INTRO + 0.05, T_INTRO + 0.05 + d_intro + 0.1, txt_intro.replace("탑 ", "TOP ")))
+    for k, ((v, dd), tx) in enumerate(zip(v_cards, txt_cards)):
+        if v is not None:
+            cues.append((t_cards0 + k * T_CARD + 0.15, t_cards0 + k * T_CARD + 0.15 + dd + 0.25, tx))
+    if v_out is not None:
+        to0 = t_cards0 + T_CARD * len(cards) + 0.3
+        cues.append((to0, to0 + d_out + 0.3, txt_out.replace("탑 파이브", "TOP 5")))
+    caps = PB.Captions(cues)
     n = int(dur * FPS)
     cards[0].save(out_cover.replace(".jpg", ".png"))
     cover = bg.copy().convert("RGBA"); cover.alpha_composite(cards[0], (60, 470))
@@ -211,6 +225,7 @@ def render(deals, arts, date_str, out_mp4, out_cover):
                 img.alpha_composite(layer)
                 text_c(img, 1120, "스팀 한국 스토어 원화 가격 기준", f(44), GRAY, b)
                 text_c(img, 1400, "픽셀팬트리 · " + CHANNEL, f(46, True), WHITE, b)
+        caps.draw(img, t, 455)
         return img.convert("RGB")
 
     silent = out_mp4 + ".silent.mp4"

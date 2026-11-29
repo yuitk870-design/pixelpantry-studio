@@ -98,10 +98,13 @@ def render(games, arts, theme, today, out_mp4, out_cover):
     bg = WS.build_bg()
     cards = [make_card(g, a, i + 1) for i, (g, a) in enumerate(zip(games, arts))]
     import tts
-    v_intro, d_intro = tts.say(f"이번 주 추천 게임, {theme['title'].replace('·', ', ')}! {theme.get('say', '')}")
-    v_cards = [tts.say(f"{i + 1}번, {tts.short_name(g['name'])}! 지금 {g['off']}% 할인!", rate="+22%")
-               for i, g in enumerate(games)]
-    v_out, d_out = tts.say("매주 토요일 추천 게임, 구독하고 받아보세요!", rate="+20%")
+    import pantry_badges as PB
+    txt_intro = f"이번 주 추천 게임, {theme['title'].replace('·', ', ')}! {theme.get('say', '')}".strip()
+    txt_cards = [f"{i + 1}번, {tts.short_name(g['name'])}! 지금 {g['off']}% 할인!" for i, g in enumerate(games)]
+    txt_out = "매주 토요일 추천 게임, 구독하고 받아보세요!"
+    v_intro, d_intro = tts.say(txt_intro)
+    v_cards = [tts.say(tx, rate="+22%") for tx in txt_cards]
+    v_out, d_out = tts.say(txt_out, rate="+20%")
     voiced = any(v is not None for v, _ in v_cards)
     T_INTRO, T_CARD, T_OUT = 2.4, 3.0, 2.8
     if voiced:
@@ -110,6 +113,16 @@ def render(games, arts, theme, today, out_mp4, out_cover):
         T_OUT = max(T_OUT, d_out + 0.7)
     dur = T_INTRO + T_CARD * len(cards) + T_OUT
     n = int(dur * FPS)
+    cues = []
+    if v_intro is not None:
+        cues.append((0.3, 0.3 + d_intro + 0.1, txt_intro))
+    for k, ((v, dd), tx) in enumerate(zip(v_cards, txt_cards)):
+        if v is not None:
+            cues.append((T_INTRO + k * T_CARD + 0.2, T_INTRO + k * T_CARD + 0.2 + dd + 0.25, tx))
+    if v_out is not None:
+        to0 = T_INTRO + T_CARD * len(cards) + 0.3
+        cues.append((to0, to0 + d_out + 0.3, txt_out))
+    caps = PB.Captions(cues)
     cover = bg.copy().convert("RGBA"); cover.alpha_composite(cards[0], (60, 500))
     text_c(cover, 200, "이번 주 추천 게임", f(84, True), WHITE); text_c(cover, 310, theme["title"], f(70, True), YEL)
     cover.convert("RGB").save(out_cover, quality=92)
@@ -155,6 +168,7 @@ def render(games, arts, theme, today, out_mp4, out_cover):
                 img.alpha_composite(layer)
                 text_c(img, 1090, "스팀 평가와 할인 정보를 바탕으로 골랐어요", f(42), GRAY, b)
                 text_c(img, 1400, "픽셀팬트리 · @pixelpantryhq", f(46, True), WHITE, b)
+        caps.draw(img, t, 425)
         return img.convert("RGB")
 
     silent = out_mp4 + ".silent.mp4"

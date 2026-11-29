@@ -230,8 +230,15 @@ def stamp(text, color):
 
 def render(g, art, today, out_mp4, out_cover, no=None, sc=None):
     bg = WS.build_bg()
-    voice_wav = out_mp4 + ".voice.wav"
-    vdur = make_voice(narration_text(g), voice_wav)
+    import tts
+    sents = [x.strip() for x in __import__("re").split(r"(?<=[.!?])\s+", narration_text(g)) if x.strip()]
+    vparts, cues, tv = [], [], 0.3
+    for snt in sents:
+        sig, d_ = tts.say(snt, rate="+15%")
+        if sig is not None:
+            vparts.append((sig, tv)); cues.append((tv, tv + d_ + 0.08, snt)); tv += d_ + 0.1
+    vdur = (tv - 0.3) if vparts else None
+    caps = PB.Captions(cues)
     clip = trailer_frames(g["app"], 1.8, FPS)
     card = make_card(g, art)
     low = is_low(g)
@@ -277,7 +284,8 @@ def render(g, art, today, out_mp4, out_cover, no=None, sc=None):
             text_c(img, 1060, tag, f(44, True), (150, 170, 230), a)
         if t1 <= t < t3 + 0.2:
             hk = 1 - ease((t - t2 - 0.05) / 0.25) if (toast is not None and t >= t2) else 1
-            if hk > 0:
+            capt_on = any(a <= t < b for a, b, _ in caps.items)
+            if hk > 0 and not capt_on:
                 text_c(img, 170, hook1, f(66, True), WHITE, hk)
                 text_c(img, 260, hook2, f(50, True), YEL, hk)
             p = ease((t - t1) / 0.45)
@@ -303,7 +311,7 @@ def render(g, art, today, out_mp4, out_cover, no=None, sc=None):
                     tt = toast if fade >= 1 else toast.copy()
                     if fade < 1:
                         tt.putalpha(Image.eval(toast.getchannel("A"), lambda v: int(v * fade)))
-                    img.alpha_composite(tt, ((W - toast.width) // 2, int(-200 + 300 * k)))
+                    img.alpha_composite(tt, ((W - toast.width) // 2, int(-200 + 280 * k)))
         if t >= t3:
             a = ease((t - t3) / 0.5)
             text_c(img, 560, "매일 밤 9시", f(72, True), WHITE, a)
@@ -320,6 +328,7 @@ def render(g, art, today, out_mp4, out_cover, no=None, sc=None):
                 if ev:
                     text_c(img, 1220, ev, f(58, True), PINK, b)
                 text_c(img, 1420, "픽셀팬트리 · " + CHANNEL, f(46, True), WHITE, b)
+        caps.draw(img, t, 412, not_before=T_HOOK + 0.15)
         return img.convert("RGB")
 
     silent = out_mp4 + ".silent.mp4"
@@ -334,8 +343,8 @@ def render(g, art, today, out_mp4, out_cover, no=None, sc=None):
     buf = A.music(dur, progs[seed % 4], bpm=118 + seed % 12, seed=seed % 97)
     if vdur:
         buf *= 0.45
-        A.place(buf, load_wav(voice_wav), 0.3, 1.0)
-        os.remove(voice_wav)
+        for sig, tv0 in vparts:
+            A.place(buf, sig, tv0, 1.0)
     A.place(buf, A.sfx_pop(), 0.0, 0.5); A.place(buf, A.sfx_pop(), 0.35, 0.35)
     A.place(buf, A.sfx_whoosh(0.4), T_HOOK - 0.1, 0.4)
     A.place(buf, A.sfx_coin(), T_HOOK + 0.5, 0.35)

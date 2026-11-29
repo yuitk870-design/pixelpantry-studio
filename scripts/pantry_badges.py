@@ -226,3 +226,23 @@ def caption(text, maxw=1040, size=52, name=NARRATOR):
     im.alpha_composite(icon, (tx + 10, 4 + (tag_h - icon.height) // 2 - 6))
     d.text((tx + icon.width + 22, 4 + tag_h / 2), name, font=tag_font, fill=NAVY, anchor="lm")
     return im
+
+
+class Captions:
+    """Pre-rendered narrator captions for frame-by-frame shorts. cues = [(start, end, text)]."""
+
+    def __init__(self, cues, maxw=980, size=44):
+        self.items = [(a, b, caption(t, maxw=maxw, size=size)) for a, b, t in cues if t]
+
+    def draw(self, img, t, bottom, not_before=0.0):
+        if t < not_before:
+            return False
+        for a, b, im in self.items:
+            if a <= t < b:
+                k = min(1.0, (t - a) / 0.12)
+                c = im
+                if k < 1:
+                    c = im.copy(); c.putalpha(Image.eval(im.getchannel("A"), lambda v: int(v * k)))
+                img.alpha_composite(c, ((img.width - im.width) // 2, int(bottom - im.height + (1 - k) * 12)))
+                return True
+        return False
