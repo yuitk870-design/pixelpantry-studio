@@ -24,7 +24,7 @@ KST = dt.timezone(dt.timedelta(hours=9))
 UA = {"User-Agent": "Mozilla/5.0 (PixelPantry longform)"}
 W, H, FPS = 1920, 1080, 30
 GREEN = (46, 190, 120); GRAY = (150, 140, 160)
-TR = (60, 170, 1120, 630)  # trailer box x, y, w, h
+TR = (60, 150, 1040, 585)  # trailer box x, y, w, h (captions go right below it)
 RATE = "+15%"  # with tts default voice (현수) and pitch +6Hz
 KINDS = {
     "weekly": {"head": "이번 주 스팀 세일", "short": "이번 주 스팀 세일 TOP {n}", "recap": "이번 주 TOP {n} 정리",
@@ -188,11 +188,14 @@ def make_caps(cues, tmp, tag, where):
     """Narrator caption PNGs -> [(png, x, y, start, end)]. where: game (over the trailer), intro, outro."""
     out = []
     for k, (a, b, text) in enumerate(cues):
-        maxw = 1060 if where == "game" else 1500
-        im = PB.caption(text, maxw=maxw)
-        cx, bottom = {"game": (TR[0] + TR[2] // 2, TR[1] + TR[3] - 14), "intro": (W // 2, 945), "outro": (W // 2, 1072)}[where]
+        maxw = TR[2] if where == "game" else 1500
+        im = PB.caption(text, maxw=maxw, size=48 if where == "game" else 52)
         pth = os.path.join(tmp, f"cap_{tag}_{k}.png"); im.save(pth)
-        out.append((pth, cx - im.width // 2, bottom - im.height, a, b))
+        if where == "game":  # right below the trailer, growing downwards
+            out.append((pth, TR[0] + (TR[2] - im.width) // 2, TR[1] + TR[3] + 12, a, b))
+        else:
+            cx, bottom = {"intro": (W // 2, 945), "outro": (W // 2, 1072)}[where]
+            out.append((pth, cx - im.width // 2, bottom - im.height, a, b))
     return out
 
 
@@ -234,36 +237,39 @@ def fit_font(d, text, size, maxw, minsize=34):
 
 
 def header(d, left, week, label="이번 주 스팀 세일 TOP 10"):
-    d.rounded_rectangle([60, 40, 60 + d.textlength(left, font=f(54)) + 70, 130], 45, fill=PINK, outline=NAVY, width=5)
+    x1 = 60 + d.textlength(left, font=f(54)) + 70
+    d.rounded_rectangle([60, 40, x1, 130], 45, fill=PINK, outline=NAVY, width=5)
     d.text((95, 85), left, font=f(54), fill=WHITE, anchor="lm")
-    d.text((1860, 85), f"{label} · {week}", font=g11(34), fill=GRAY, anchor="rm")
+    d.text((1860, 85), f"{label} · {week}", font=g11(30), fill=GRAY, anchor="rm")
+    return x1
 
 
 def game_bg(r, rank, week, has_trailer, label):
     im = PB.checker(W, H); d = ImageDraw.Draw(im)
-    header(d, f"{rank}위", week, label)
+    x1 = header(d, f"{rank}위", week, label)
     x, y, w, h = TR
+    name, fn = fit_font(d, r["name"], 64, TR[0] + TR[2] - x1 - 25)
+    d.text((x1 + 25, 85), name, font=fn, fill=NAVY, anchor="lm")
     d.rectangle([x + 14, y + 14, x + w + 14, y + h + 14], fill=NAVY)
     if not has_trailer:
         art = PB.tall_art(r["app"])
         if art is not None:
             im.paste(PB.cover(art, w, h, top=0.2), (x, y))
     d.rectangle([x - 6, y - 6, x + w + 6, y + h + 6], outline=NAVY, width=8)
-    name, fn = fit_font(d, r["name"], 70, 1120)
-    d.text((60, 870), name, font=fn, fill=NAVY, anchor="lm")
+    PY_ = 1022  # price row centre (captions use 750..975)
     p = f"-{r['off']}%  {won(r['price'])}"
-    pw = d.textlength(p, font=f(54)) + 70
-    d.rounded_rectangle([60, 930, 60 + pw, 1030], 26, fill=PINK)
-    d.text((95, 980), p, font=f(54), fill=WHITE, anchor="lm")
+    pw = d.textlength(p, font=f(50)) + 64
+    d.rounded_rectangle([60, PY_ - 40, 60 + pw, PY_ + 40], 24, fill=PINK)
+    d.text((92, PY_), p, font=f(50), fill=WHITE, anchor="lm")
     if r.get("regular") and r["regular"] > r["price"]:
-        rx = 60 + pw + 30; rs = won(r["regular"])
-        d.text((rx, 980), rs, font=f(40, ), fill=GRAY, anchor="lm")
-        d.line([rx, 982, rx + d.textlength(rs, font=f(40)), 982], fill=GRAY, width=4)
+        rx = 60 + pw + 28; rs = won(r["regular"])
+        d.text((rx, PY_), rs, font=f(38), fill=GRAY, anchor="lm")
+        d.line([rx, PY_ + 2, rx + d.textlength(rs, font=f(38)), PY_ + 2], fill=GRAY, width=4)
     weak, good, verdict = PS.reasons(r)
     vc = GREEN if verdict == "지금 사세요" else YEL if verdict == "사도 괜찮아요" else PINK
-    vt = f"판정: {verdict}"; vw = d.textlength(vt, font=f(44)) + 70
-    d.rounded_rectangle([1180 - vw, 940, 1180, 1020], 40, fill=vc, outline=NAVY, width=4)
-    d.text((1180 - vw / 2, 980), vt, font=f(44), fill=NAVY if vc == YEL else WHITE, anchor="mm")
+    vt = f"판정: {verdict}"; vw = d.textlength(vt, font=f(42)) + 64; vr = TR[0] + TR[2]
+    d.rounded_rectangle([vr - vw, PY_ - 38, vr, PY_ + 38], 38, fill=vc, outline=NAVY, width=4)
+    d.text((vr - vw / 2, PY_), vt, font=f(42), fill=NAVY if vc == YEL else WHITE, anchor="mm")
     # right panel
     X = 1250
     sh = PB.pixel_shield(r["grade"], r["total"], PX=7)
