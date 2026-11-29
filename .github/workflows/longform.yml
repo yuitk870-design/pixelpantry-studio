@@ -1,0 +1,70 @@
+name: Long-form TOP 10 video
+on:
+  schedule:
+    - cron: "13 6 * * 0"     # Sunday 06:13 UTC = 15:13 KST, published 19:00 KST
+    - cron: "41 18 17 12 *"  # Dec 17 18:41 UTC = Dec 18 03:41 KST, right after the Steam winter sale starts
+  workflow_dispatch:
+    inputs:
+      kind:
+        description: "weekly or winter"
+        default: "weekly"
+      mode:
+        description: "private (test), scheduled (19:00 KST) or now (public right away)"
+        default: "private"
+permissions:
+  contents: write
+concurrency:
+  group: longform
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install ffmpeg and Korean fonts
+        run: |
+          sudo apt-get update -y
+          sudo apt-get install -y ffmpeg fonts-noto-cjk fonts-noto-cjk-extra
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install pillow numpy scipy requests edge-tts
+      - name: Decide video type
+        id: cfg
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "kind=${{ inputs.kind }}" >> $GITHUB_OUTPUT; echo "mode=${{ inputs.mode }}" >> $GITHUB_OUTPUT
+          elif [ "${{ github.event.schedule }}" = "41 18 17 12 *" ]; then
+            echo "kind=winter" >> $GITHUB_OUTPUT; echo "mode=now" >> $GITHUB_OUTPUT
+          else
+            echo "kind=weekly" >> $GITHUB_OUTPUT; echo "mode=scheduled" >> $GITHUB_OUTPUT
+          fi
+      - name: Refresh sale data (winter sale just started)
+        if: steps.cfg.outputs.kind == 'winter'
+        run: python scripts/build_pages.py
+      - name: Render video
+        run: python scripts/longform_weekly.py --kind ${{ steps.cfg.outputs.kind }} --out /tmp/longform.mp4
+      - name: Save texts and thumbnail
+        run: |
+          git config user.name "pixelpantry-bot"
+          git config user.email "pixelpantry-bot@users.noreply.github.com"
+          git add docs/longform
+          git commit -m "longform ${{ steps.cfg.outputs.kind }} $(date -u +%F)" || echo "nothing to commit"
+          git pull --rebase
+          git push
+      - name: Upload to YouTube
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: |
+          D=$(python -c "import json;print(json.load(open('docs/longform/latest.json'))['date'])")
+          MODE="${{ steps.cfg.outputs.mode }}"
+          EXTRA="--privacy private"
+          if [ "$MODE" = "scheduled" ]; then EXTRA="--publish-at ${D}T19:00:00+09:00"; fi
+          if [ "$MODE" = "now" ]; then EXTRA="--privacy public"; fi
+          python scripts/yt_upload.py --file /tmp/longform.mp4 \
+            --title-file docs/longform/latest_title.txt --desc-file docs/longform/latest_caption.txt \
+            --tags "스팀할인,스팀세일,게임할인,스팀특가,팬트리스코어,스팀게임추천,픽셀팬트리" \
+            --thumbnail "docs/longform/${D}_thumb.jpg" $EXTRA
