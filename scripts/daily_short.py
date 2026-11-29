@@ -284,7 +284,7 @@ def render(g, art, today, out_mp4, out_cover, no=None, sc=None):
             text_c(img, 1060, tag, f(44, True), (150, 170, 230), a)
         if t1 <= t < t3 + 0.2:
             hk = 1 - ease((t - t2 - 0.05) / 0.25) if (toast is not None and t >= t2) else 1
-            capt_on = any(a <= t < b for a, b, _ in caps.items)
+            capt_on = bool(caps.items) and caps.first - 0.2 <= t
             if hk > 0 and not capt_on:
                 text_c(img, 170, hook1, f(66, True), WHITE, hk)
                 text_c(img, 260, hook2, f(50, True), YEL, hk)

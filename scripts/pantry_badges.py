@@ -232,14 +232,24 @@ class Captions:
     """Pre-rendered narrator captions for frame-by-frame shorts. cues = [(start, end, text)]."""
 
     def __init__(self, cues, maxw=980, size=44):
-        self.items = [(a, b, caption(t, maxw=maxw, size=size)) for a, b, t in cues if t]
+        cues = sorted(c for c in cues if c[2])
+        # close tiny gaps between sentences so the box doesn't blink off and on
+        bridged = []
+        for i, (a, b, t) in enumerate(cues):
+            if i + 1 < len(cues) and cues[i + 1][0] - b < 0.6:
+                b = cues[i + 1][0]
+            bridged.append((a, b, t))
+        self.items = [(a, b, caption(t, maxw=maxw, size=size)) for a, b, t in bridged]
+        self.first = bridged[0][0] if bridged else 0
+        self.last = bridged[-1][1] if bridged else 0
 
     def draw(self, img, t, bottom, not_before=0.0):
         if t < not_before:
             return False
-        for a, b, im in self.items:
+        for i, (a, b, im) in enumerate(self.items):
             if a <= t < b:
-                k = min(1.0, (t - a) / 0.12)
+                follows = i > 0 and abs(self.items[i - 1][1] - a) < 0.01
+                k = 1.0 if follows else min(1.0, (t - a) / 0.12)
                 c = im
                 if k < 1:
                     c = im.copy(); c.putalpha(Image.eval(im.getchannel("A"), lambda v: int(v * k)))
