@@ -1,0 +1,77 @@
+"""One-time / repeatable channel setup: create the series playlists and file existing uploads into them.
+Writes docs/playlists.json ({key: playlist_id}) which the upload workflows read."""
+import json, os, re, sys
+import requests
+
+sys.path.insert(0, os.path.dirname(__file__))
+from yt_upload import access_token, API
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+OUT = os.path.join(ROOT, "docs", "playlists.json")
+PLAYLISTS = {
+    "daily": ("매일 밤 9시 스팀 특가 | 오늘의 특가", "매일 밤 9시, 스팀에서 지금 사기 좋은 할인 게임을 하나씩 소개해요. 팬트리 스코어로 살지 말지 판정까지!"),
+    "weekly": ("이번 주 스팀 할인 TOP 5", "매주 수요일, 이번 주 스팀에서 가장 할인 폭이 큰 게임 TOP 5."),
+    "recommend": ("토요일 추천 게임 | 숨은 명작·인디·RPG", "매주 토요일, 주제별로 고른 할인 중인 추천 게임 3개."),
+    "longform": ("주간 세일 총정리 | 팬트리 스코어 TOP 10", "매주 일요일, 팬트리 스코어(100점 만점)로 고른 이번 주 스팀 세일 TOP 10 총정리."),
+}
+RULES = [  # (key, title regex) for filing existing uploads
+    ("longform", r"스팀 세일 TOP \d+|겨울 세일 꼭 살 게임"),
+    ("weekly", r"이번 주 스팀 할인 TOP"),
+    ("recommend", r"이번 주 추천 게임"),
+    ("daily", r"역대 최저가!|살까\? 기다릴까\?"),
+]
+
+
+def main():
+    tok = access_token()
+    h = {"Authorization": f"Bearer {tok}"}
+    info = requests.get("https://oauth2.googleapis.com/tokeninfo", params={"access_token": tok}, timeout=30).json()
+    print("scopes:", info.get("scope"))
+    r = requests.get(f"{API}/playlists", params={"part": "snippet", "mine": "true", "maxResults": 50}, headers=h, timeout=30)
+    if r.status_code != 200:
+        sys.exit(f"cannot list playlists {r.status_code}: {r.text[:300]}")
+    have = {it["snippet"]["title"]: it["id"] for it in r.json().get("items", [])}
+    ids = json.load(open(OUT)) if os.path.exists(OUT) else {}
+    for key, (title, desc) in PLAYLISTS.items():
+        if ids.get(key):
+            continue
+        if title in have:
+            ids[key] = have[title]; continue
+        body = {"snippet": {"title": title, "description": desc, "defaultLanguage": "ko"}, "status": {"privacyStatus": "public"}}
+        r = requests.post(f"{API}/playlists", params={"part": "snippet,status"}, headers=h, json=body, timeout=30)
+        if r.status_code not in (200, 201):
+            sys.exit(f"cannot create playlist {r.status_code}: {r.text[:300]}")
+        ids[key] = r.json()["id"]; print("created", key, ids[key])
+    os.makedirs(os.path.dirname(OUT), exist_ok=True)
+    json.dump(ids, open(OUT, "w"), ensure_ascii=False, indent=1)
+    # file existing uploads
+    ch = requests.get(f"{API}/channels", params={"part": "contentDetails", "mine": "true"}, headers=h, timeout=30).json()
+    up = ch["items"][0]["contentDetails"]["relatedPlaylists"]["uploads"]
+    vids, page = [], None
+    while True:
+        p = {"part": "snippet", "playlistId": up, "maxResults": 50}
+        if page: p["pageToken"] = page
+        j = requests.get(f"{API}/playlistItems", params=p, headers=h, timeout=30).json()
+        vids += [(it["snippet"]["resourceId"]["videoId"], it["snippet"]["title"]) for it in j.get("items", [])]
+        page = j.get("nextPageToken")
+        if not page or len(vids) >= 200: break
+    inside = {}
+    for key, pid in ids.items():
+        j = requests.get(f"{API}/playlistItems", params={"part": "snippet", "playlistId": pid, "maxResults": 50}, headers=h, timeout=30).json()
+        inside[key] = {it["snippet"]["resourceId"]["videoId"] for it in j.get("items", [])}
+    added = 0
+    for vid, title in reversed(vids):  # oldest first so playlists read in order
+        if title.startswith("[TEST]"):
+            continue
+        key = next((k for k, rx in RULES if re.search(rx, title)), None)
+        if not key or vid in inside.get(key, set()):
+            continue
+        r = requests.post(f"{API}/playlistItems", params={"part": "snippet"}, headers=h, timeout=30,
+                          json={"snippet": {"playlistId": ids[key], "resourceId": {"kind": "youtube#video", "videoId": vid}}})
+        print(("added " if r.status_code in (200, 201) else f"failed {r.status_code} ") + key, title[:60])
+        added += r.status_code in (200, 201)
+    print("done, added", added)
+
+
+if __name__ == "__main__":
+    main()

@@ -271,7 +271,7 @@ def texts(deals):
     lines = [f"이번 주 스팀 할인 TOP {n} 🎮", ""]
     for i, d in enumerate(deals, 1):
         lines.append(f"{i}. {d['name']} — ₩{int(round(d['sale'])):,} (-{d['off']}%)")
-    lines += ["", "매주 수요일 TOP 5, 매일 밤 9시 오늘의 스팀 특가를 소개해요. 구독해 두면 좋은 세일을 놓치지 않아요 🔔", "",
+    lines += ["", "매주 수요일 TOP 5, 매일 밤 9시 오늘의 스팀 특가를 소개해요. 구독해 두면 좋은 세일을 놓치지 않아요 🔔", "💬 다음에 소개했으면 하는 게임이 있으면 댓글로 알려주세요!", "",
               "가격은 스팀 한국 스토어 기준이며 바뀔 수 있어요.", "",
               "#Shorts #스팀할인 #스팀세일 #게임할인 #스팀특가"]
     return title, "\n".join(lines)

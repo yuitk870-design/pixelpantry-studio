@@ -473,7 +473,7 @@ def main():
 
     # outro
     parts, cues, end, _ = speak(split_sentences(f"오늘의 1위는 바로 {tts.short_name(top[0]['name'])}였어요! 마음에 드는 게임 있었나요? "
-                                                + K["outro_mid"] + "구독해 두면 좋은 세일을 놓치지 않아요. 다음 주에 또 만나요!"), 0.5)
+                                                + K["outro_mid"] + "점수 매겨줬으면 하는 게임이 있으면 댓글로 알려주세요! 구독해 두면 좋은 세일을 놓치지 않아요. 다음 주에 또 만나요!"), 0.5)
     dur = end + 2.0
     outro_bg(top, week, K).save(os.path.join(tmp, "outro.png"))
     write_audio(parts, [(A.sfx_ding(), 0.1, 0.4)], dur, os.path.join(tmp, "outro.wav"))
@@ -515,7 +515,8 @@ def main():
     lines += [f"{mmss(t)} {c}" for t, c in chapters]
     lines += ["", "📋 " + K["short"].format(n=n)]
     lines += [f"{i + 1}위 {r['name']} — {won(r['price'])} (-{r['off']}%) · {r['total']}점 {r['grade']}" for i, r in enumerate(top)]
-    lines += ["", "매일 밤 9시 오늘의 특가 쇼츠, 매주 일요일 주간 총정리를 올려요. 구독해 두면 좋은 세일을 놓치지 않아요 🔔", "",
+    lines += ["", "매일 밤 9시 오늘의 특가 쇼츠, 매주 일요일 주간 총정리를 올려요. 구독해 두면 좋은 세일을 놓치지 않아요 🔔",
+              "💬 팬트리 스코어로 점수 매겨줬으면 하는 게임을 댓글로 알려주세요! 다음 영상 만들 때 참고할게요.", "",
               f"가격은 {today.month}월 {today.day}일 스팀 한국 스토어 기준이며 바뀔 수 있어요.",
               "플레이 시간·동시 접속자는 SteamSpy, 스팀덱 호환은 스팀 공개 정보 기준이에요.", "",
               K["tags"]]
