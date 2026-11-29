@@ -25,16 +25,16 @@ UA = {"User-Agent": "Mozilla/5.0 (PixelPantry longform)"}
 W, H, FPS = 1920, 1080, 30
 GREEN = (46, 190, 120); GRAY = (150, 140, 160)
 TR = (60, 170, 1120, 630)  # trailer box x, y, w, h
-RATE = "+8%"
+RATE = "+15%"  # with tts default voice (현수) and pitch +6Hz
 KINDS = {
     "weekly": {"head": "이번 주 스팀 세일", "short": "이번 주 스팀 세일 TOP {n}", "recap": "이번 주 TOP {n} 정리",
-               "intro": "안녕하세요, 픽셀팬트리예요! 이번 주 스팀 세일에서 팬트리 스코어로 고른 탑 {nw}을, {n}위부터 소개할게요. ",
+               "intro": "안녕하세요, 픽셀팬트리예요! 이번 주 스팀 세일에서 팬트리 스코어로 고른 탑 {nw}! {n}위부터 바로 시작할게요! ",
                "outro_mid": "매일 밤 9시에는 오늘의 특가 쇼츠, 매주 일요일에는 주간 총정리가 올라와요. ",
                "title": "이번 주 스팀 세일 TOP {n} — {top} | 팬트리 스코어 ({week})",
                "title2": "이번 주 스팀 세일 TOP {n} | 팬트리 스코어 ({week})",
                "lead": "팬트리 스코어로 고른 이번 주 스팀 세일 TOP {n}이에요.", "tags": "#스팀할인 #스팀세일 #게임할인 #스팀특가 #팬트리스코어"},
     "winter": {"head": "스팀 겨울 세일", "short": "스팀 겨울 세일 꼭 살 게임 TOP {n}", "recap": "겨울 세일 TOP {n} 정리",
-               "intro": "스팀 겨울 세일이 시작됐어요! 픽셀팬트리가 팬트리 스코어로 고른, 이번 겨울 세일에서 꼭 살 게임 탑 {nw}을 {n}위부터 소개할게요. ",
+               "intro": "스팀 겨울 세일이 드디어 시작됐어요! 픽셀팬트리가 팬트리 스코어로 고른, 이번 겨울 꼭 살 게임 탑 {nw}! {n}위부터 바로 갑니다! ",
                "outro_mid": "세일 기간에 놓치지 마시고, 매일 밤 9시 오늘의 특가 쇼츠도 챙겨 보세요. ",
                "title": "스팀 겨울 세일 꼭 살 게임 TOP {n} — {top} | 팬트리 스코어 ({year})",
                "title2": "스팀 겨울 세일 꼭 살 게임 TOP {n} | 팬트리 스코어 ({year})",
@@ -132,6 +132,45 @@ def voice(text):
     return sig, dur
 
 
+def split_sentences(text):
+    import re
+    return [x.strip() for x in re.split(r"(?<=[.!?])\s+", text.strip()) if x.strip()]
+
+
+def speak(sentences, t0, gap=0.12):
+    """TTS each sentence -> audio parts, subtitle cues [(start, end, text)], end time, start times."""
+    parts, cues, starts, t = [], [], [], t0
+    for snt in sentences:
+        sig, d = voice(snt)
+        starts.append(t)
+        if sig is not None:
+            parts.append((sig, t)); cues.append((t, t + d + 0.05, snt)); t += d + gap
+    return parts, cues, t, starts
+
+
+SUB_STYLES = {  # (left, right, bottom) margins in 1920x1080
+    "game": (80, 760, 300),
+    "intro": (100, 100, 150),
+    "outro": (100, 100, 12),
+}
+
+
+def write_ass(cues, path, where):
+    def ts(x):
+        x = max(0, x); h = int(x // 3600); m = int(x % 3600 // 60); sec = x % 60
+        return f"{h}:{m:02d}:{sec:05.2f}"
+    ml, mr, mv = SUB_STYLES[where]
+    head = ("[Script Info]\nScriptType: v4.00+\nPlayResX: 1920\nPlayResY: 1080\nWrapStyle: 0\n\n[V4+ Styles]\n"
+            "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, "
+            "StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding\n"
+            f"Style: Sub,Noto Sans CJK KR,52,&H00FFFFFF,&H00FFFFFF,&H0040222A,&H0040222A,-1,0,0,0,100,100,0,0,3,10,0,2,{ml},{mr},{mv},1\n\n"
+            "[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n")
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write(head)
+        for a, b, t in cues:
+            fh.write(f"Dialogue: 0,{ts(a)},{ts(b)},Sub,,0,0,0,,{t}\n")
+
+
 def write_audio(parts, sfx, dur, path):
     buf = np.zeros(int(dur * A.SR))
     for sig, t in parts:
@@ -145,7 +184,7 @@ def write_audio(parts, sfx, dur, path):
     wavfile.write(path, A.SR, (np.stack([buf, buf], axis=1) * 32767).astype(np.int16))
 
 
-def encode(bg_png, dur, audio_wav, out_mp4, trailer=None, overlays=()):
+def encode(bg_png, dur, audio_wav, out_mp4, trailer=None, overlays=(), ass=None):
     """bg still + optional trailer at TR + overlays [(png, x, y, fade_in_at or None, fade_out_at or None)]."""
     cmd = ["ffmpeg", "-y", "-loglevel", "error", "-loop", "1", "-framerate", str(FPS), "-t", f"{dur:.2f}", "-i", bg_png]
     fc, last, idx = [], "0:v", 1
@@ -162,6 +201,9 @@ def encode(bg_png, dur, audio_wav, out_mp4, trailer=None, overlays=()):
             chain += f",fade=t=out:st={fout:.2f}:d=0.4:alpha=1"
         fc.append(f"{chain}[o{idx}];[{last}][o{idx}]overlay={x}:{y}[v{idx}]")
         last = f"v{idx}"; idx += 1
+    if ass:
+        esc = ass.replace("\\", "/").replace(":", "\\:")
+        fc.append(f"[{last}]ass='{esc}'[vs]"); last = "vs"
     cmd += ["-i", audio_wav]
     cmd += ["-filter_complex", ";".join(fc) if fc else "[0:v]null[vout]", "-map", f"[{last}]" if fc else "[vout]",
             "-map", f"{idx}:a", "-t", f"{dur:.2f}", "-r", str(FPS), "-c:v", "libx264", "-preset", "veryfast", "-crf", "21",
@@ -333,13 +375,16 @@ def long_thumb(top, path, K):
 # ---------------- narration ----------------
 def game_lines(r, rank):
     name = tts.short_name(r["name"])
-    p1 = f"{rank}위! {name}. 지금 {r['off']}% 할인해서 {int(round(r['price'])):,}원이에요."
-    p2 = f"팬트리 스코어 {r['total']}점, {r['grade']}등급!"
+    lead = "대망의 1위!" if rank == 1 else f"{rank}위!"
+    price = f"{int(round(r['price'])):,}원"
+    p1 = (f"{lead} {name}! 무려 {r['off']}% 할인, 단돈 {price}이에요!" if r["off"] >= 70
+          else f"{lead} {name}! 지금 {r['off']}% 할인해서 {price}이에요!")
+    p2 = f"팬트리 스코어는요, {r['total']}점! {r['grade']}등급이에요!"
     rt = r.get("rating") or 0
     s = []
-    s.append(f"스팀 평가는 {rt}%로 " + ("압도적으로 좋아요." if rt >= 95 else "매우 좋아요." if rt >= 90 else "좋은 편이에요." if rt >= 80 else "호불호가 있어요."))
+    s.append(f"스팀 평가는 {rt}%로 " + ("압도적으로 좋아요!" if rt >= 95 else "매우 좋아요!" if rt >= 90 else "좋은 편이에요." if rt >= 80 else "호불호가 있어요."))
     if r["s"][0] == 20:
-        s.append("지금이 역대 최저가예요.")
+        s.append("게다가 지금이 역대 최저가예요!")
     elif r["s"][0] <= 13:
         s.append("예전에 더 싸게 팔린 적이 있어요.")
     if r.get("won_per_hour") and r.get("hours", 0) >= 1:
@@ -347,7 +392,7 @@ def game_lines(r, rank):
     ko = {"voice": "한국어 음성까지 지원하고", "text": "한국어 자막을 지원하고", "none": "한국어는 지원하지 않고"}[r["ko"]]
     deck = {3: "스팀덱에서도 잘 돌아가요.", 2: "스팀덱에서도 플레이할 수 있어요.", 1: "스팀덱은 지원하지 않아요."}.get(r.get("deck"))
     s.append(f"{ko}, {deck}" if deck else ko.replace("하고", "해요.").replace("않고", "않아요."))
-    s.append(f"판정은, {PS.reasons(r)[2]}!")
+    s.append(f"판정은? 바로, {PS.reasons(r)[2]}!")
     return p1, p2, " ".join(s)
 
 
@@ -380,42 +425,46 @@ def main():
     segs, chapters, t_acc = [], [], 0.0
 
     # intro
-    v, d1 = voice(K["intro"].format(n=n, nw=NUM_WORD.get(n, n)) + "팬트리 스코어는 가격 타이밍, 유저 평가, 가성비, 한국 유저 친화, 지금 인기, 다섯 가지를 20점씩, 100점 만점으로 매긴 점수예요.")
-    dur = 0.6 + d1 + 1.0
+    parts, cues, end, _ = speak(split_sentences(K["intro"].format(n=n, nw=NUM_WORD.get(n, n)) + "팬트리 스코어는 가격 타이밍, 유저 평가, 가성비, 한국 유저 친화, 지금 인기! 다섯 가지를 20점씩, 100점 만점으로 매긴 점수예요!"), 0.6)
+    dur = end + 1.0
     intro_bg(top, week, K).save(os.path.join(tmp, "intro.png"))
-    write_audio([(v, 0.6)], [(A.sfx_pop(), 0.05, 0.5)], dur, os.path.join(tmp, "intro.wav"))
-    encode(os.path.join(tmp, "intro.png"), dur, os.path.join(tmp, "intro.wav"), os.path.join(tmp, "s00.mp4"))
+    write_audio(parts, [(A.sfx_pop(), 0.05, 0.5)], dur, os.path.join(tmp, "intro.wav"))
+    write_ass(cues, os.path.join(tmp, "intro.ass"), "intro")
+    encode(os.path.join(tmp, "intro.png"), dur, os.path.join(tmp, "intro.wav"), os.path.join(tmp, "s00.mp4"), ass=os.path.join(tmp, "intro.ass"))
     segs.append("s00.mp4"); chapters.append((0, "인트로 · 팬트리 스코어란?")); t_acc += dur
 
     for i, r in enumerate(reversed(top)):
         rank = n - i
         p1, p2, p3 = game_lines(r, rank)
-        (v1, d1), (v2, d2), (v3, d3) = voice(p1), voice(p2), voice(p3)
-        t1 = 0.8; t2 = t1 + d1 + 0.25; t3 = t2 + d2 + 0.3
-        dur = t3 + d3 + 1.0
+        sents = split_sentences(p1) + [p2] + split_sentences(p3)
+        parts, cues, end, starts = speak(sents, 0.8, gap=0.18)
+        t2 = starts[len(split_sentences(p1))]  # when the score is announced
+        dur = end + 1.0
         trailer = os.path.join(tmp, f"tr{rank}.mp4")
         has_tr = trailer_clip(r["app"], dur, trailer)
         bg = os.path.join(tmp, f"bg{rank}.png"); game_bg(r, rank, week, has_tr, label).save(bg)
         sp = os.path.join(tmp, f"rk{rank}.png"); rank_splash(rank).save(sp)
         tp = os.path.join(tmp, f"toast{rank}.png")
         t = PB.achievement(r["grade"], r["total"]); t = t.resize((int(t.width * 0.85), int(t.height * 0.85)), Image.LANCZOS); t.save(tp)
-        tx = TR[0] + (TR[2] - t.width) // 2; ty = TR[1] + TR[3] - t.height - 24
+        tx = TR[0] + (TR[2] - t.width) // 2; ty = TR[1] + 20
         aw = os.path.join(tmp, f"a{rank}.wav")
-        write_audio([(v1, t1), (v2, t2), (v3, t3)],
+        ass = os.path.join(tmp, f"sub{rank}.ass"); write_ass(cues, ass, "game")
+        write_audio(parts,
                     [(A.sfx_whoosh(0.4), 0.0, 0.4), (A.sfx_ding(), t2, 0.45), (A.sfx_coin(), t2 + 0.12, 0.3)], dur, aw)
         out = f"s{i + 1:02d}.mp4"
         encode(bg, dur, aw, os.path.join(tmp, out), trailer=trailer if has_tr else None,
-               overlays=[(sp, 0, 0, None, 1.1), (tp, tx, ty, t2, None)])
+               overlays=[(sp, 0, 0, None, 1.1), (tp, tx, ty, t2, None)], ass=ass)
         segs.append(out); chapters.append((t_acc, f"{rank}위 {r['name']} ({r['total']}점 {r['grade']})")); t_acc += dur
         print(f"rank {rank} done: {r['name']} {r['total']} {dur:.1f}s", flush=True)
 
     # outro
-    v, d1 = voice(f"1위는 {tts.short_name(top[0]['name'])}였어요! 마음에 드는 게임이 있었나요? "
-                  + K["outro_mid"] + "구독해 두면 좋은 세일을 놓치지 않아요. 다음 주에 또 만나요!")
-    dur = 0.5 + d1 + 2.0
+    parts, cues, end, _ = speak(split_sentences(f"오늘의 1위는 바로 {tts.short_name(top[0]['name'])}였어요! 마음에 드는 게임 있었나요? "
+                                                + K["outro_mid"] + "구독해 두면 좋은 세일을 놓치지 않아요. 다음 주에 또 만나요!"), 0.5)
+    dur = end + 2.0
     outro_bg(top, week, K).save(os.path.join(tmp, "outro.png"))
-    write_audio([(v, 0.5)], [(A.sfx_ding(), 0.1, 0.4)], dur, os.path.join(tmp, "outro.wav"))
-    encode(os.path.join(tmp, "outro.png"), dur, os.path.join(tmp, "outro.wav"), os.path.join(tmp, "s99.mp4"))
+    write_audio(parts, [(A.sfx_ding(), 0.1, 0.4)], dur, os.path.join(tmp, "outro.wav"))
+    write_ass(cues, os.path.join(tmp, "outro.ass"), "outro")
+    encode(os.path.join(tmp, "outro.png"), dur, os.path.join(tmp, "outro.wav"), os.path.join(tmp, "s99.mp4"), ass=os.path.join(tmp, "outro.ass"))
     segs.append("s99.mp4"); chapters.append((t_acc, K["recap"].format(n=n))); t_acc += dur
 
     # join + background music
@@ -425,10 +474,19 @@ def main():
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", os.path.join(tmp, "list.txt"),
                     "-c", "copy", joined], check=True, cwd=tmp)
     seed = int(ds.replace("-", ""))
-    mus = A.music(t_acc + 1, ["C", "Am", "F", "G"], bpm=100 + seed % 10, seed=seed % 97)
+    progs = [["C", "Am", "F", "G"], ["Am", "F", "C", "G"], ["F", "G", "Em", "Am"], ["C", "G", "Am", "F"], ["Dm", "G", "C", "Am"]]
+    bounds = [c[0] for c in chapters] + [t_acc]
+    parts = []
+    for k in range(len(bounds) - 1):
+        ln = bounds[k + 1] - bounds[k]
+        bpm = 122 if k == 0 or k == len(bounds) - 2 else 104 + (k * 7 + seed) % 14
+        parts.append(A.music(ln, progs[(k + seed) % len(progs)], bpm=bpm, seed=(seed + k) % 97))
+    mus = np.concatenate(parts + [np.zeros(A.SR)])
     mw = os.path.join(tmp, "music.wav"); A.finish(mus, mw)
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", joined, "-i", mw, "-filter_complex",
-                    "[1:a]volume=0.10,lowpass=f=6000[m];[0:a][m]amix=inputs=2:duration=first:normalize=0,loudnorm=I=-15:TP=-1.5:LRA=11[a]",
+                    "[0:a]asplit=2[v][sc];[1:a]volume=0.30,lowpass=f=6000[m];"
+                    "[m][sc]sidechaincompress=threshold=0.02:ratio=8:attack=20:release=400[md];"
+                    "[v][md]amix=inputs=2:duration=first:normalize=0,loudnorm=I=-15:TP=-1.5:LRA=11[a]",
                     "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", a.out], check=True)
 
     # texts + thumbnail

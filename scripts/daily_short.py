@@ -149,14 +149,16 @@ def trailer_frames(app, seconds, fps):
 
 
 # ---------- Korean narration (free Edge TTS, optional) ----------
-VOICE = "ko-KR-SunHiNeural"
+VOICE = "ko-KR-HyunsuMultilingualNeural"
 
 
 def narration_text(g):
     name = g["name"]
-    base = f"오늘의 스팀 특가! {name}, {g['off']}% 할인해서 {int(round(g['price'])):,}원!"
+    price = f"{int(round(g['price'])):,}원"
+    base = (f"오늘의 스팀 특가! {name}! 무려 {g['off']}% 할인, 단돈 {price}!" if g["off"] >= 70
+            else f"오늘의 스팀 특가! {name}! 지금 {g['off']}% 할인해서 {price}!")
     if is_low(g):
-        mid = " 역대 최저가예요."
+        mid = " 역대 최저가예요!"
     elif g.get("low_krw"):
         mid = f" 역대 최저가는 {int(round(g['low_krw'])):,}원이라, 급하지 않다면 조금 기다려도 괜찮아요."
     else:
@@ -169,7 +171,7 @@ def make_voice(text, out_wav):
     try:
         import edge_tts
         mp3 = out_wav + ".mp3"
-        asyncio.run(edge_tts.Communicate(text, VOICE, rate="+15%").save(mp3))
+        asyncio.run(edge_tts.Communicate(text, VOICE, rate="+15%", pitch="+6Hz").save(mp3))
         subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", mp3, "-ac", "1", "-ar", str(A.SR),
                         "-af", "silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse",
                         out_wav], check=True)

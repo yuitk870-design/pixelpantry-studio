@@ -3,16 +3,17 @@ import asyncio, os, subprocess, tempfile
 import numpy as np
 
 SR = 44100
-VOICE = "ko-KR-SunHiNeural"
+VOICE = "ko-KR-HyunsuMultilingualNeural"  # lively male voice (chosen 11/28)
+PITCH = "+6Hz"
 
 
-def say(text, rate="+15%"):
+def say(text, rate="+15%", pitch=PITCH):
     """Return (samples as float64 mono at 44.1kHz, duration seconds) or (None, 0)."""
     try:
         import edge_tts
         tmp = tempfile.mkdtemp()
         mp3 = os.path.join(tmp, "v.mp3")
-        asyncio.run(edge_tts.Communicate(text, VOICE, rate=rate).save(mp3))
+        asyncio.run(edge_tts.Communicate(text, VOICE, rate=rate, pitch=pitch).save(mp3))
         raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", mp3, "-ac", "1", "-ar", str(SR),
                               "-af", "silenceremove=start_periods=1:start_threshold=-45dB,areverse,"
                                      "silenceremove=start_periods=1:start_threshold=-45dB,areverse",
