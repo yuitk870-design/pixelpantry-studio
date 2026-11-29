@@ -1,0 +1,28 @@
+name: YouTube channel setup (playlists)
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install requests
+      - name: Create playlists and file existing videos
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: python scripts/yt_setup.py
+      - name: Save playlist ids
+        run: |
+          git config user.name "pixelpantry-bot"
+          git config user.email "pixelpantry-bot@users.noreply.github.com"
+          git add docs/playlists.json
+          git commit -m "playlist ids" || echo "nothing to commit"
+          git pull --rebase
+          git push

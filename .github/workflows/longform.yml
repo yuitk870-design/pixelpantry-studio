@@ -64,7 +64,8 @@ jobs:
           EXTRA="--privacy private"
           if [ "$MODE" = "scheduled" ]; then EXTRA="--publish-at ${D}T19:00:00+09:00"; fi
           if [ "$MODE" = "now" ]; then EXTRA="--privacy public"; fi
-          python scripts/yt_upload.py --file /tmp/longform.mp4 \
+          PL=$(python -c "import json,os;print(json.load(open('docs/playlists.json')).get('longform','') if os.path.exists('docs/playlists.json') else '')")
+          python scripts/yt_upload.py --file /tmp/longform.mp4 --playlist "$PL" \
             --title-file docs/longform/latest_title.txt --desc-file docs/longform/latest_caption.txt \
             --tags "스팀할인,스팀세일,게임할인,스팀특가,팬트리스코어,스팀게임추천,픽셀팬트리" \
             --thumbnail "docs/longform/${D}_thumb.jpg" $EXTRA
