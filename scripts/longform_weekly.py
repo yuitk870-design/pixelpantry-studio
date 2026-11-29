@@ -184,7 +184,19 @@ def write_audio(parts, sfx, dur, path):
     wavfile.write(path, A.SR, (np.stack([buf, buf], axis=1) * 32767).astype(np.int16))
 
 
-def encode(bg_png, dur, audio_wav, out_mp4, trailer=None, overlays=(), ass=None):
+def make_caps(cues, tmp, tag, where):
+    """Narrator caption PNGs -> [(png, x, y, start, end)]. where: game (over the trailer), intro, outro."""
+    out = []
+    for k, (a, b, text) in enumerate(cues):
+        maxw = 1060 if where == "game" else 1500
+        im = PB.caption(text, maxw=maxw)
+        cx, bottom = {"game": (TR[0] + TR[2] // 2, TR[1] + TR[3] - 14), "intro": (W // 2, 945), "outro": (W // 2, 1072)}[where]
+        pth = os.path.join(tmp, f"cap_{tag}_{k}.png"); im.save(pth)
+        out.append((pth, cx - im.width // 2, bottom - im.height, a, b))
+    return out
+
+
+def encode(bg_png, dur, audio_wav, out_mp4, trailer=None, overlays=(), caps=()):
     """bg still + optional trailer at TR + overlays [(png, x, y, fade_in_at or None, fade_out_at or None)]."""
     cmd = ["ffmpeg", "-y", "-loglevel", "error", "-loop", "1", "-framerate", str(FPS), "-t", f"{dur:.2f}", "-i", bg_png]
     fc, last, idx = [], "0:v", 1
@@ -201,9 +213,10 @@ def encode(bg_png, dur, audio_wav, out_mp4, trailer=None, overlays=(), ass=None)
             chain += f",fade=t=out:st={fout:.2f}:d=0.4:alpha=1"
         fc.append(f"{chain}[o{idx}];[{last}][o{idx}]overlay={x}:{y}[v{idx}]")
         last = f"v{idx}"; idx += 1
-    if ass:
-        esc = ass.replace("\\", "/").replace(":", "\\:")
-        fc.append(f"[{last}]ass='{esc}'[vs]"); last = "vs"
+    for png, x, y, a0, b0 in caps:
+        cmd += ["-loop", "1", "-framerate", str(FPS), "-t", f"{dur:.2f}", "-i", png]
+        fc.append(f"[{idx}:v]format=rgba[c{idx}];[{last}][c{idx}]overlay={x}:{y}:enable='between(t,{a0:.2f},{b0:.2f})'[v{idx}]")
+        last = f"v{idx}"; idx += 1
     cmd += ["-i", audio_wav]
     cmd += ["-filter_complex", ";".join(fc) if fc else "[0:v]null[vout]", "-map", f"[{last}]" if fc else "[vout]",
             "-map", f"{idx}:a", "-t", f"{dur:.2f}", "-r", str(FPS), "-c:v", "libx264", "-preset", "veryfast", "-crf", "21",
@@ -429,8 +442,8 @@ def main():
     dur = end + 1.0
     intro_bg(top, week, K).save(os.path.join(tmp, "intro.png"))
     write_audio(parts, [(A.sfx_pop(), 0.05, 0.5)], dur, os.path.join(tmp, "intro.wav"))
-    write_ass(cues, os.path.join(tmp, "intro.ass"), "intro")
-    encode(os.path.join(tmp, "intro.png"), dur, os.path.join(tmp, "intro.wav"), os.path.join(tmp, "s00.mp4"), ass=os.path.join(tmp, "intro.ass"))
+    encode(os.path.join(tmp, "intro.png"), dur, os.path.join(tmp, "intro.wav"), os.path.join(tmp, "s00.mp4"),
+           caps=make_caps(cues, tmp, "intro", "intro"))
     segs.append("s00.mp4"); chapters.append((0, "인트로 · 팬트리 스코어란?")); t_acc += dur
 
     for i, r in enumerate(reversed(top)):
@@ -448,12 +461,11 @@ def main():
         t = PB.achievement(r["grade"], r["total"]); t = t.resize((int(t.width * 0.85), int(t.height * 0.85)), Image.LANCZOS); t.save(tp)
         tx = TR[0] + (TR[2] - t.width) // 2; ty = TR[1] + 20
         aw = os.path.join(tmp, f"a{rank}.wav")
-        ass = os.path.join(tmp, f"sub{rank}.ass"); write_ass(cues, ass, "game")
         write_audio(parts,
                     [(A.sfx_whoosh(0.4), 0.0, 0.4), (A.sfx_ding(), t2, 0.45), (A.sfx_coin(), t2 + 0.12, 0.3)], dur, aw)
         out = f"s{i + 1:02d}.mp4"
         encode(bg, dur, aw, os.path.join(tmp, out), trailer=trailer if has_tr else None,
-               overlays=[(sp, 0, 0, None, 1.1), (tp, tx, ty, t2, None)], ass=ass)
+               overlays=[(sp, 0, 0, None, 1.1), (tp, tx, ty, t2, None)], caps=make_caps(cues, tmp, f"g{rank}", "game"))
         segs.append(out); chapters.append((t_acc, f"{rank}위 {r['name']} ({r['total']}점 {r['grade']})")); t_acc += dur
         print(f"rank {rank} done: {r['name']} {r['total']} {dur:.1f}s", flush=True)
 
@@ -463,8 +475,8 @@ def main():
     dur = end + 2.0
     outro_bg(top, week, K).save(os.path.join(tmp, "outro.png"))
     write_audio(parts, [(A.sfx_ding(), 0.1, 0.4)], dur, os.path.join(tmp, "outro.wav"))
-    write_ass(cues, os.path.join(tmp, "outro.ass"), "outro")
-    encode(os.path.join(tmp, "outro.png"), dur, os.path.join(tmp, "outro.wav"), os.path.join(tmp, "s99.mp4"), ass=os.path.join(tmp, "outro.ass"))
+    encode(os.path.join(tmp, "outro.png"), dur, os.path.join(tmp, "outro.wav"), os.path.join(tmp, "s99.mp4"),
+           caps=make_caps(cues, tmp, "outro", "outro"))
     segs.append("s99.mp4"); chapters.append((t_acc, K["recap"].format(n=n))); t_acc += dur
 
     # join + background music

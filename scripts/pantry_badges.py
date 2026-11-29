@@ -163,3 +163,66 @@ def short_thumb(g, sc, no, out_path, low=False, verdict=None):
     d.text((540, 1733), pill, font=f(62), fill=NAVY, anchor="mm")
     d.text((540, 1865), "픽셀팬트리 · @pixelpantryhq", font=g11(36), fill=(150, 140, 160), anchor="mm")
     im.convert("RGB").save(out_path, quality=92)
+
+
+# ---------- narrator subtitle (speaker tag + caption box) ----------
+NARRATOR = "픽셀이"
+JAR = [  # tiny pixel pantry-jar mascot: K outline, L lid, B body, E eye, P blush, W shine
+    "..KKKKKKKK..",
+    ".KLLLLLLLLK.",
+    ".KLLLLLLLLK.",
+    "..KKKKKKKK..",
+    ".KBBBBBBBBK.",
+    "KBWBBBBBBBBK",
+    "KBWBEBBEBBBK",
+    "KBBBEBBEBBBK",
+    "KBBPBBBBPBBK",
+    "KBBBBKKBBBBK",
+    "KBBBBBBBBBBK",
+    ".KBBBBBBBBK.",
+    "..KKKKKKKK..",
+]
+
+
+def mascot(px=6):
+    cols = {"K": BLACK, "L": (255, 90, 95), "B": CREAM, "E": NAVY, "P": (255, 160, 170), "W": WHITE}
+    h, w = len(JAR), len(JAR[0])
+    im = Image.new("RGBA", (w, h), (0, 0, 0, 0)); p = im.load()
+    for y, row in enumerate(JAR):
+        for x, c in enumerate(row):
+            if c in cols:
+                p[x, y] = cols[c] + (255,)
+    return im.resize((w * px, h * px), Image.NEAREST)
+
+
+def caption(text, maxw=1040, size=52, name=NARRATOR):
+    """RGBA caption: navy box with big white text and a yellow speaker tag (mascot + name) on top."""
+    fnt = f(size)
+    tmp = ImageDraw.Draw(Image.new("RGB", (1, 1)))
+    words, lines, cur = text.split(" "), [], ""
+    for w_ in words:
+        t = w_ if not cur else cur + " " + w_
+        if tmp.textlength(t, font=fnt) <= maxw - 80:
+            cur = t
+        else:
+            lines.append(cur); cur = w_
+    lines.append(cur)
+    tw = max(tmp.textlength(l, font=fnt) for l in lines)
+    bw, lh = int(tw + 80), int(size * 1.32)
+    bh = lh * len(lines) + 34
+    icon = mascot(5)
+    tag_font = g11(34)
+    tag_w = icon.width + int(tmp.textlength(name, font=tag_font)) + 46
+    tag_h = 58
+    W_ = max(bw, tag_w + 30) + 12; H_ = bh + tag_h - 10 + 12
+    im = Image.new("RGBA", (W_, H_), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    bx, by = (W_ - 12 - bw) // 2, tag_h - 10
+    d.rounded_rectangle([bx + 6, by + 6, bx + bw + 6, by + bh + 6], 22, fill=(0, 0, 0, 90))
+    d.rounded_rectangle([bx, by, bx + bw, by + bh], 22, fill=(28, 22, 44, 235), outline=YEL, width=4)
+    for i, l in enumerate(lines):
+        d.text((bx + bw / 2, by + 17 + lh * i + lh / 2), l, font=fnt, fill=WHITE, anchor="mm")
+    tx = bx + 22
+    d.rounded_rectangle([tx, 4, tx + tag_w, 4 + tag_h], 14, fill=YEL, outline=NAVY, width=4)
+    im.alpha_composite(icon, (tx + 10, 4 + (tag_h - icon.height) // 2 - 6))
+    d.text((tx + icon.width + 22, 4 + tag_h / 2), name, font=tag_font, fill=NAVY, anchor="lm")
+    return im
