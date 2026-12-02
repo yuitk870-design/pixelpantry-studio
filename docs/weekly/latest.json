@@ -1,17 +1,35 @@
 {
- "date": "2026-11-25",
- "video": "weekly/2026-11-25.mp4",
- "cover": "weekly/2026-11-25.jpg",
- "duration": 17.5,
+ "date": "2026-12-03",
+ "video": "weekly/2026-12-03.mp4",
+ "cover": "weekly/2026-12-03.jpg",
+ "duration": 21.5,
  "deals": [
   {
-   "id": 1222140,
-   "name": "Detroit: Become Human",
-   "off": 90,
-   "sale": 4550.0,
-   "orig": 45500.0,
-   "store": "https://store.steampowered.com/app/1222140/",
-   "capsule": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1222140/capsule_616x353.jpg"
+   "id": 2909400,
+   "name": "FINAL FANTASY VII REBIRTH",
+   "off": 85,
+   "sale": 9420.0,
+   "orig": 62800.0,
+   "store": "https://store.steampowered.com/app/2909400/",
+   "capsule": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2909400/capsule_616x353.jpg"
+  },
+  {
+   "id": 1462040,
+   "name": "FINAL FANTASY VII REMAKE INTERGRADE",
+   "off": 82,
+   "sale": 8960.0,
+   "orig": 49800.0,
+   "store": "https://store.steampowered.com/app/1462040/",
+   "capsule": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1462040/capsule_616x353.jpg"
+  },
+  {
+   "id": 1426210,
+   "name": "It Takes Two",
+   "off": 80,
+   "sale": 8800.0,
+   "orig": 44000.0,
+   "store": "https://store.steampowered.com/app/1426210/",
+   "capsule": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1426210/capsule_616x353.jpg"
   },
   {
    "id": 1174180,
@@ -23,31 +41,13 @@
    "capsule": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1174180/capsule_616x353.jpg"
   },
   {
-   "id": 3240220,
-   "name": "Grand Theft Auto V 인핸스드",
-   "off": 56,
-   "sale": 24200.0,
-   "orig": 55000.0,
-   "store": "https://store.steampowered.com/app/3240220/",
-   "capsule": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3240220/capsule_616x353.jpg"
-  },
-  {
-   "id": 3768760,
-   "name": "007 퍼스트 라이트",
-   "off": 50,
-   "sale": 39500.0,
-   "orig": 79000.0,
-   "store": "https://store.steampowered.com/app/3768760/",
-   "capsule": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3768760/capsule_616x353.jpg"
-  },
-  {
-   "id": 2215430,
-   "name": "Ghost of Tsushima 디렉터스 컷",
-   "off": 50,
-   "sale": 31400.0,
-   "orig": 62800.0,
-   "store": "https://store.steampowered.com/app/2215430/",
-   "capsule": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2215430/capsule_616x353.jpg"
+   "id": 1091500,
+   "name": "Cyberpunk 2077",
+   "off": 70,
+   "sale": 19800.0,
+   "orig": 66000.0,
+   "store": "https://store.steampowered.com/app/1091500/",
+   "capsule": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1091500/capsule_616x353.jpg"
   }
  ]
 }
