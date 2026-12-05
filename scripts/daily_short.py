@@ -62,14 +62,25 @@ def pick(games, history):
         return (1000 if is_low(g) else 0) + g["off"] * 3 + math.log10(max(10, g.get("reviews", 10))) * 25 + (g.get("rating") or 0) * 0.5
 
     pool.sort(key=score, reverse=True)
+    # among the best few deals, pick the one with the highest 팬트리 스코어 (skip VR-only games)
+    best = None
     for g in pool[:8]:
         lp = live_price(g["app"])
-        if lp and lp["off"] > 0:
-            g.update({k: lp[k] for k in ("price", "regular", "off")})
-            if g.get("low_krw") and g["low_krw"] > g["price"]:
-                g["low_krw"] = g["price"]
-            return g
-    return None
+        if not lp or lp["off"] <= 0:
+            continue
+        g.update({k: lp[k] for k in ("price", "regular", "off")})
+        if g.get("low_krw") and g["low_krw"] > g["price"]:
+            g["low_krw"] = g["price"]
+        try:
+            x = PS.fetch_extra(g["app"])
+        except Exception:
+            x = {}
+        if x.get("vr_only"):
+            continue
+        sc = PS.score(g, x)
+        if best is None or sc["total"] > best[1]["total"]:
+            best = (g, sc)
+    return best
 
 
 def next_event(today):
@@ -397,15 +408,12 @@ def main():
         games = json.load(fh)
     hist_path = os.path.join(OUT, "history.json")
     history = json.load(open(hist_path, encoding="utf-8")) if os.path.exists(hist_path) else []
-    g = pick(games, history)
-    if not g:
+    picked = pick(games, history)
+    if not picked:
         print("no game picked"); sys.exit(1)
+    g, sc = picked
     art = WS.load_art(g["app"])
     ds = today.isoformat()
-    try:
-        sc = PS.score(g, PS.fetch_extra(g["app"]))
-    except Exception as e:
-        print("score failed", e); sc = None
     mp4 = os.path.join(OUT, f"{ds}.mp4"); cover = os.path.join(OUT, f"{ds}.jpg")
     prev = [h for h in history if h.get("date") != ds]
     no = next((h.get("no") for h in history if h.get("date") == ds and h.get("no")), None) or \

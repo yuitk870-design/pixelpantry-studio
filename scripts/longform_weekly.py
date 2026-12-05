@@ -70,6 +70,8 @@ def pick(n=10):
     for g in pool[:45]:
         x = PS.fetch_extra(g["app"])
         time.sleep(1.0)  # SteamSpy asks for ~1 request per second
+        if x.get("vr_only"):
+            continue
         scored.append((g, x, PS.score(g, x)))
     scored.sort(key=lambda t: t[2]["total"], reverse=True)
     out = []

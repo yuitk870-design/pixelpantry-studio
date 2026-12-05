@@ -21,6 +21,7 @@ def fetch_extra(app):
         langs = d.get("supported_languages", "") or ""
         m = re.search(r"한국어(<strong>\*</strong>)?", langs)
         out["ko"] = "voice" if (m and m.group(1)) else ("text" if m else "none")
+        out["vr_only"] = any(c.get("id") == 54 for c in d.get("categories") or [])  # 'VR 전용' 
     except Exception as e:
         out["ko"] = None
     try:
