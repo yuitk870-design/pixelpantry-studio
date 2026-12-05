@@ -11,13 +11,15 @@ OUT = os.path.join(ROOT, "docs", "playlists.json")
 PLAYLISTS = {
     "daily": ("매일 밤 9시 스팀 특가 | 오늘의 특가", "매일 밤 9시, 스팀에서 지금 사기 좋은 할인 게임을 하나씩 소개해요. 팬트리 스코어로 살지 말지 판정까지!"),
     "weekly": ("이번 주 스팀 할인 TOP 5", "매주 수요일, 이번 주 스팀에서 가장 할인 폭이 큰 게임 TOP 5."),
-    "recommend": ("토요일 추천 게임 | 숨은 명작·인디·RPG", "매주 토요일, 주제별로 고른 할인 중인 추천 게임 3개."),
+    "recommend": ("화·토요일 추천 게임 | 숨은 명작·인디·RPG", "매주 화요일과 토요일, 주제별로 고른 할인 중인 추천 게임 3개."),
+    "epic": ("에픽 무료 게임 알림 | 이번 주 공짜 게임", "에픽게임즈 스토어 무료 게임이 바뀔 때마다 바로 알려드려요. 받으면 평생 내 거!"),
     "longform": ("주간 세일 총정리 | 팬트리 스코어 TOP 10", "매주 일요일, 팬트리 스코어(100점 만점)로 고른 이번 주 스팀 세일 TOP 10 총정리."),
 }
 RULES = [  # (key, title regex) for filing existing uploads
     ("longform", r"스팀 세일 TOP \d+|겨울 세일 꼭 살 게임"),
     ("weekly", r"이번 주 스팀 할인 TOP"),
     ("recommend", r"이번 주 추천 게임"),
+    ("epic", r"에픽 무료 게임"),
     ("daily", r"역대 최저가!|살까\? 기다릴까\?"),
 ]
 
@@ -32,8 +34,14 @@ def main():
         sys.exit(f"cannot list playlists {r.status_code}: {r.text[:300]}")
     have = {it["snippet"]["title"]: it["id"] for it in r.json().get("items", [])}
     ids = json.load(open(OUT)) if os.path.exists(OUT) else {}
+    by_id = {v: k for k, v in have.items()}
     for key, (title, desc) in PLAYLISTS.items():
         if ids.get(key):
+            old = by_id.get(ids[key])
+            if old and old != title:  # keep playlist titles in sync (e.g. Saturday -> Tue/Sat)
+                body = {"id": ids[key], "snippet": {"title": title, "description": desc, "defaultLanguage": "ko"}}
+                r = requests.put(f"{API}/playlists", params={"part": "snippet"}, headers=h, json=body, timeout=30)
+                print("renamed", key, r.status_code)
             continue
         if title in have:
             ids[key] = have[title]; continue

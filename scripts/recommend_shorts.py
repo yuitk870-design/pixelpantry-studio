@@ -29,11 +29,19 @@ THEMES = [
      "ok": lambda g: any(x in g.get("genres", []) for x in ("RPG", "어드벤처")) and (g.get("rating") or 0) >= 88},
     {"key": "low", "title": "역대 최저가 대작", "say": "유명한 게임이 지금 가장 싸요.", "sub": "유명한 게임이 지금 가장 싸요",
      "ok": lambda g: DS.is_low(g) and g.get("reviews", 0) >= 20000},
+    {"key": "under10k", "title": "만원 이하 꿀게임", "say": "만 원도 안 되는데 평가는 최고예요.", "sub": "만 원도 안 되는데 평가는 최고",
+     "ok": lambda g: g["price"] <= 10000 and (g.get("rating") or 0) >= 90},
+    {"key": "strategy", "title": "전략·시뮬레이션 명작", "say": "머리 쓰는 게임 좋아하면 딱이에요.", "sub": "머리 쓰는 게임 좋아하면 딱",
+     "ok": lambda g: any(x in g.get("genres", []) for x in ("전략", "시뮬레이션")) and (g.get("rating") or 0) >= 88},
+    {"key": "action", "title": "손맛 좋은 액션 게임", "say": "타격감 좋은 액션 게임이에요.", "sub": "타격감 좋은 액션 게임",
+     "ok": lambda g: "액션" in g.get("genres", []) and (g.get("rating") or 0) >= 90},
 ]
 
 
 def theme_for(today):
-    return THEMES[today.isocalendar()[1] % len(THEMES)]
+    # two shorts a week (Tuesday + Saturday), each with a different theme
+    slot = 0 if today.weekday() == 5 else 1
+    return THEMES[(today.isocalendar()[1] * 2 + slot) % len(THEMES)]
 
 
 def pick(games, theme, recent):
@@ -101,7 +109,7 @@ def render(games, arts, theme, today, out_mp4, out_cover):
     import pantry_badges as PB
     txt_intro = f"이번 주 추천 게임, {theme['title'].replace('·', ', ')}! {theme.get('say', '')}".strip()
     txt_cards = [f"{i + 1}번, {tts.short_name(g['name'])}! 지금 {g['off']}% 할인!" for i, g in enumerate(games)]
-    txt_out = "매주 토요일 추천 게임, 구독하고 받아보세요!"
+    txt_out = "매주 화요일, 토요일 추천 게임! 구독하고 받아보세요!"
     v_intro, d_intro = tts.say(txt_intro)
     v_cards = [tts.say(tx, rate="+22%") for tx in txt_cards]
     v_out, d_out = tts.say(txt_out, rate="+20%")
@@ -140,7 +148,7 @@ def render(games, arts, theme, today, out_mp4, out_cover):
         if t0 <= t < t0 + T_CARD * len(cards) + 0.4:
             k = min(len(cards) - 1, int((t - t0) // T_CARD)); lt = t - t0 - k * T_CARD
             text_c(img, 150, "이번 주 추천 · " + theme["title"], f(60, True), WHITE)
-            text_c(img, 240, "픽셀팬트리 · 매주 토요일", f(36, True), (150, 170, 230))
+            text_c(img, 240, "픽셀팬트리 · 매주 화·토요일", f(36, True), (150, 170, 230))
             p = ease(lt / 0.45)
             if k > 0 and lt < 0.45:
                 img.alpha_composite(cards[k - 1], (int(60 - p * W), 440))
@@ -156,7 +164,7 @@ def render(games, arts, theme, today, out_mp4, out_cover):
         to = t0 + T_CARD * len(cards)
         if t >= to:
             a = ease((t - to) / 0.5)
-            text_c(img, 600, "매주 토요일 추천 게임", f(76, True), WHITE, a)
+            text_c(img, 600, "매주 화·토요일 추천 게임", f(76, True), WHITE, a)
             text_c(img, 710, "매일 밤 9시 특가", f(100, True), YEL, a)
             b = ease((t - to - 0.4) / 0.5)
             if b > 0:
@@ -211,7 +219,7 @@ def texts(games, theme):
     for i, g in enumerate(games, 1):
         lines.append(f"{i}. {g['name']} — {won(g['price'])} (-{g['off']}%) · {why(g)}")
     lines += ["", "스팀 평가와 리뷰 수, 할인 정보를 바탕으로 고른 목록이에요.",
-              "매주 토요일 추천 게임, 매일 밤 9시 오늘의 스팀 특가를 올려요. 구독해 두면 좋은 세일을 놓치지 않아요 🔔", "💬 다음에 소개했으면 하는 게임이 있으면 댓글로 알려주세요!", "",
+              "매주 화·토요일 추천 게임, 매일 밤 9시 오늘의 스팀 특가를 올려요. 구독해 두면 좋은 세일을 놓치지 않아요 🔔", "💬 다음에 소개했으면 하는 게임이 있으면 댓글로 알려주세요!", "",
               "가격은 스팀 한국 스토어 기준이며 바뀔 수 있어요.", "",
               "#Shorts #스팀게임추천 #스팀할인 #스팀세일 #게임추천 #스팀특가"]
     return title, "\n".join(lines)

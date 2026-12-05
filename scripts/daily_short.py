@@ -378,6 +378,11 @@ def texts(g, today, no=None, sc=None):
     low = is_low(g)
     title = (f"{name} 역대 최저가! 지금 {won(g['price'])} (-{g['off']}%)" if low
              else f"{name} 지금 {won(g['price'])} (-{g['off']}%) 살까? 기다릴까?")
+    # English-only names are hard to find in Korean search: add the Korean genre
+    if not any("\uac00" <= ch <= "\ud7a3" for ch in name) and g.get("genres"):
+        tag = " | " + "·".join(g["genres"][:2]) + " 게임"
+        if len(title) + len(tag) <= 90:
+            title += tag
     if len(title) > 90:
         title = title[:88] + "…"
     title += " #Shorts"
