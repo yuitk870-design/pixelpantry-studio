@@ -2,6 +2,7 @@ name: Weekly recommended games short
 on:
   schedule:
     - cron: "23 20 * * 5"   # Friday 20:23 UTC = Saturday 05:23 KST
+    - cron: "23 20 * * 1"   # Monday 20:23 UTC = Tuesday 05:23 KST (second weekly pick)
   workflow_dispatch:
 permissions:
   contents: write

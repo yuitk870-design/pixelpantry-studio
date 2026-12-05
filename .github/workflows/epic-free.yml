@@ -1,0 +1,49 @@
+name: Epic free games alert short
+on:
+  schedule:
+    - cron: "23 16 * * *"   # daily, ~20 min after Epic's 16:00 UTC switch; only posts when the free lineup changed
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: epic-free
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install ffmpeg and Korean fonts
+        run: |
+          sudo apt-get update -y
+          sudo apt-get install -y ffmpeg fonts-noto-cjk fonts-noto-cjk-extra
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install pillow numpy scipy requests edge-tts
+      - name: Render short if the free games changed
+        id: render
+        run: |
+          python scripts/epic_free.py
+          echo "new=$(python -c "import json;print(str(json.load(open('docs/epic/latest.json')).get('new',False)).lower())")" >> $GITHUB_OUTPUT
+      - name: Save to repo
+        run: |
+          git config user.name "pixelpantry-bot"
+          git config user.email "pixelpantry-bot@users.noreply.github.com"
+          git add docs/epic
+          git commit -m "epic free $(date -u +%F)" || echo "nothing to commit"
+          git pull --rebase
+          git push
+      - name: Upload to YouTube (public now)
+        if: steps.render.outputs.new == 'true'
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: |
+          D=$(python -c "import json;print(json.load(open('docs/epic/latest.json'))['date'])")
+          PL=$(python -c "import json,os;print(json.load(open('docs/playlists.json')).get('epic','') if os.path.exists('docs/playlists.json') else '')")
+          python scripts/yt_upload.py --file "docs/epic/$D.mp4" --playlist "$PL" \
+            --title-file docs/epic/latest_title.txt --desc-file docs/epic/latest_caption.txt \
+            --tags "에픽무료,에픽게임즈,무료게임,에픽게임즈무료,스팀특가,픽셀팬트리" \
+            --thumbnail "docs/epic/${D}_thumb.jpg" --privacy public
