@@ -4,7 +4,7 @@ Runs daily on GitHub Actions right after Epic's free-game switch (16:00 UTC). On
 current free lineup is new (so it also catches the daily holiday mystery games). Writes
 docs/epic/<date>.mp4, <date>_thumb.jpg, latest.json (with "new"), latest_title.txt, latest_caption.txt.
 """
-import datetime as dt, io, json, os, subprocess, sys, tempfile
+import datetime as dt, io, json, os, re, subprocess, sys, tempfile
 import numpy as np
 import requests
 from PIL import Image, ImageDraw
@@ -14,6 +14,7 @@ import audio as A
 import tts
 import weekly_shorts as WS
 import pantry_badges as PB
+import pantry_score as PS
 
 ROOT = WS.ROOT
 OUT = os.path.join(ROOT, "docs", "epic")
@@ -57,14 +58,28 @@ def is_mystery(g):
     return "mystery" in g["title"].lower() or "VaultClosed" in g["imgs"]
 
 
-def steam_info(name):
+def free_score(app, name, orig, rating, reviews):
+    """팬트리 스코어 for a free game: price timing and value are full marks, the rest comes from Steam."""
+    x = PS.fetch_extra(app)
+    if x.get("vr_only"):
+        return None
+    sc = PS.score({"app": app, "name": name, "price": 0, "regular": orig or 1, "off": 100, "low_krw": 0,
+                   "rating": rating, "reviews": reviews}, x)
+    sc["s"][0] = 20; sc["s"][2] = 20
+    sc["total"] = sum(sc["s"])
+    sc["grade"] = "S" if sc["total"] >= 90 else "A" if sc["total"] >= 80 else "B" if sc["total"] >= 70 else "C"
+    return sc
+
+
+def steam_info(name, orig=0):
     """Best-effort Steam rating + Korean support for a game with the same name."""
     try:
         r = requests.get("https://store.steampowered.com/api/storesearch/", params={"term": name, "cc": "kr", "l": "korean"},
                          headers=UA, timeout=20).json()
         items = r.get("items") or []
         norm = lambda s: "".join(ch for ch in s.lower() if ch.isalnum())
-        it = next((i for i in items if norm(i["name"]) == norm(name)), None)
+        names_of = lambda n: {norm(n)} | {norm(x) for x in re.findall(r"\(([^()]+)\)", n)}
+        it = next((i for i in items if i.get("type") == "app" and norm(name) in names_of(i["name"])), None)
         if not it:
             return {}
         app = it["id"]
@@ -76,6 +91,10 @@ def steam_info(name):
         out = {"app": app, "korean": "한국어" in langs}
         if pos + neg >= 50:
             out["rating"] = round(pos * 100 / (pos + neg)); out["reviews"] = pos + neg
+            try:
+                out["score"] = free_score(app, name, orig, out["rating"], out["reviews"])
+            except Exception as e:
+                print("score failed", name, e)
         return out
     except Exception as e:
         print("steam lookup failed", name, e)
@@ -105,6 +124,9 @@ def make_card(g, art, info):
     a = PB.cover(art, cw, 540, top=0.3)
     m = Image.new("L", a.size, 0); ImageDraw.Draw(m).rounded_rectangle([0, 0, a.width - 1, a.height + 60], 48, fill=255)
     card.paste(a, (0, 0), m)
+    if info.get("score"):
+        sh = PB.pixel_shield(info["score"]["grade"], info["score"]["total"], PX=6)
+        card.alpha_composite(sh, (24, 20))
     d = ImageDraw.Draw(card)
     d.rounded_rectangle([cw - 250, 28, cw - 28, 128], 30, fill=GREEN)
     d.text((cw - 139, 78), "무료", font=f(66, True), fill=(10, 10, 15), anchor="mm")
@@ -130,10 +152,11 @@ def make_card(g, art, info):
 def narration(cur, infos, nxt_names, deadline):
     lines = ["이번 주 에픽 무료 게임!"]
     for g, info in zip(cur, infos):
-        s = f"{tts.short_name(g['title'])}!"
-        if info.get("rating", 0) >= 80:
-            s += f" 스팀 평가 {info['rating']}%!"
-        lines.append(s)
+        lines.append(f"{tts.short_name(g['title'])}!")
+        if info.get("score"):
+            lines.append(f"팬트리 스코어 {info['score']['total']}점, {info['score']['grade']}등급! 무료라 가격은 만점이에요!")
+        elif info.get("rating", 0) >= 80:
+            lines.append(f"스팀 평가 {info['rating']}%!")
     lines.append(f"{deadline}까지 받으면 평생 내 거예요!")
     if nxt_names:
         lines.append(f"다음 무료 게임은 {nxt_names}!")
@@ -151,6 +174,9 @@ def render(cur, arts, infos, nxt_names, deadline, out_mp4):
         if sig is not None:
             parts.append((sig, t)); cues.append((t, t + d + 0.08, s)); t += d + 0.12
     caps = PB.Captions(cues)
+    scored = [(k, i["score"]) for k, i in enumerate(infos) if i.get("score")]
+    toast_cue = next((c for c in cues if c[2].startswith("팬트리 스코어")), None)
+    toast = PB.achievement(scored[0][1]["grade"], scored[0][1]["total"]) if scored and toast_cue else None
     T_HOOK = 1.6
     T_CARDS = max(3.2 * len(cards), (t - T_HOOK) * 0.75)
     T_CARD = T_CARDS / len(cards)
@@ -187,6 +213,9 @@ def render(cur, arts, infos, nxt_names, deadline, out_mp4):
                 ld.text(((W - tw) / 2, 916), btn, font=fu, fill=WHITE + (int(255 * b),))
                 img.alpha_composite(layer)
                 text_c(img, 1400, "픽셀팬트리 · @pixelpantryhq", f(46, True), WHITE, b)
+        if toast is not None and toast_cue[0] <= tt < t_out + 0.3:
+            kk = ease((tt - toast_cue[0]) / 0.35)
+            img.alpha_composite(toast, ((W - toast.width) // 2, int(-200 + 230 * kk)))
         caps.draw(img, tt, 415, not_before=T_HOOK)
         return img.convert("RGB")
 
@@ -201,7 +230,9 @@ def render(cur, arts, infos, nxt_names, deadline, out_mp4):
         A.place(buf, sig, t0, 1.0)
     A.place(buf, A.sfx_pop(), 0.0, 0.5); A.place(buf, A.sfx_coin(), 0.5, 0.35)
     for k in range(len(cards)):
-        A.place(buf, A.sfx_whoosh(0.35), T_HOOK + k * T_CARD, 0.35); A.place(buf, A.sfx_ding(), T_HOOK + k * T_CARD + 0.5, 0.35)
+        A.place(buf, A.sfx_whoosh(0.35), T_HOOK + k * T_CARD, 0.35)
+    if toast is not None:
+        A.place(buf, A.sfx_ding(), toast_cue[0], 0.5); A.place(buf, A.sfx_coin(), toast_cue[0] + 0.12, 0.3)
     wav = out_mp4 + ".wav"; A.finish(buf, wav)
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", silent, "-i", wav, "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
                     "-af", "lowpass=f=8000,loudnorm=I=-16:TP=-1.5:LRA=11", "-shortest", "-movflags", "+faststart", out_mp4], check=True)
@@ -209,7 +240,7 @@ def render(cur, arts, infos, nxt_names, deadline, out_mp4):
     return dur
 
 
-def thumb(g, art_tall, deadline_short, path):
+def thumb(g, art_tall, deadline_short, path, sc=None):
     im = PB.checker(W, H).convert("RGBA")
     top = PB.cover(art_tall, W, 1240, top=0.1).convert("RGBA")
     mask = Image.new("L", (W, 1240), 255); md = ImageDraw.Draw(mask)
@@ -223,6 +254,9 @@ def thumb(g, art_tall, deadline_short, path):
     spd.rounded_rectangle([20, 20, 620, 280], 55, fill=(46, 190, 120), outline=WHITE, width=12)
     spd.text((320, 150), "FREE", font=PB.f(170), fill=WHITE, anchor="mm")
     sp = sp.rotate(-6, expand=True, resample=Image.BICUBIC); im.alpha_composite(sp, ((W - sp.width) // 2, 930))
+    if sc:
+        b = PB.pixel_shield(sc["grade"], sc["total"], PX=10)
+        im.alpha_composite(b, (W - b.width - 25, 470))
     d = ImageDraw.Draw(im)
     name, fn = PB.fit(d, g["title"], 96, 980)
     d.text((540, 1380), name, font=fn, fill=PB.NAVY, anchor="mm")
@@ -247,14 +281,14 @@ def main():
         print("no new free games", key)
         json.dump({"date": ds, "new": False}, open(latest, "w"), ensure_ascii=False)
         return
-    infos = [steam_info(g["title"]) for g in cur]
+    infos = [steam_info(g["title"], g.get("orig", 0)) for g in cur]
     arts = [load_img(g["imgs"].get("OfferImageWide") or g["imgs"].get("DieselStoreFrontWide") or next(iter(g["imgs"].values()))) for g in cur]
     deadline, dl_short = kst_deadline(cur[0]["end"])
     nxt_names = ", ".join(sorted({"미스터리 게임" if is_mystery(g) else g["title"] for g in nxt})[:2])
     mp4 = os.path.join(OUT, f"{ds}.mp4")
     dur = render(cur, arts, infos, nxt_names, deadline, mp4)
     tall = load_img(cur[0]["imgs"].get("OfferImageTall") or cur[0]["imgs"].get("Thumbnail") or next(iter(cur[0]["imgs"].values())))
-    th = os.path.join(OUT, f"{ds}_thumb.jpg"); thumb(cur[0], tall, dl_short, th)
+    th = os.path.join(OUT, f"{ds}_thumb.jpg"); thumb(cur[0], tall, dl_short, th, infos[0].get("score"))
     names = ", ".join(g["title"] for g in cur)
     title = f"이번 주 에픽 무료 게임 — {names} (~{dl_short}) #Shorts"
     if len(title) > 100:
@@ -264,6 +298,9 @@ def main():
         ln = f"• {g['title']}" + (f" (정가 {WS.won(g['orig'])})" if g.get("orig") else "")
         extra = [x for x in ([f"스팀 평가 {info['rating']}%"] if info.get("rating") else []) + (["한국어 지원"] if info.get("korean") else [])]
         lines.append(ln + (" — " + " · ".join(extra) if extra else ""))
+        if info.get("score"):
+            sc = info["score"]
+            lines.append(f"  🏆 팬트리 스코어 {sc['total']}점 ({sc['grade']}등급) · 무료라 가격 타이밍·가성비는 만점")
         if g.get("slug"):
             lines.append(f"  https://store.epicgames.com/ko/p/{g['slug']}")
     lines += ["", f"⏰ {deadline}까지 받으면 계정에 영구 소장돼요.",
