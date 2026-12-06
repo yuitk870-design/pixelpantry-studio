@@ -52,6 +52,6 @@ jobs:
           PL=$(python -c "import json,os;print(json.load(open('docs/playlists.json')).get('daily','') if os.path.exists('docs/playlists.json') else '')")
           python scripts/yt_upload.py --file "docs/daily/$D.mp4" --playlist "$PL" \
             --title-file docs/daily/latest_title.txt --desc-file docs/daily/latest_caption.txt \
-            --tags "스팀할인,스팀세일,게임할인,스팀특가,오늘의특가,픽셀팬트리" \
+            --tags "스팀할인,스팀세일,스팀겨울세일,게임할인,스팀특가,오늘의특가,픽셀팬트리" \
             --thumbnail "docs/daily/${D}_thumb.jpg" \
             --publish-at "${D}T21:00:00+09:00"

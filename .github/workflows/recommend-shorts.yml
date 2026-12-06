@@ -1,9 +1,13 @@
-name: Weekly recommended games short
+name: Recommended games short
 on:
   schedule:
-    - cron: "23 20 * * 5"   # Friday 20:23 UTC = Saturday 05:23 KST
-    - cron: "23 20 * * 1"   # Monday 20:23 UTC = Tuesday 05:23 KST (second weekly pick)
+    - cron: "23 20 * * *"   # daily 20:23 UTC = 05:23 KST; the script only makes a video on Tue/Thu/Sat KST or during a big Steam sale
   workflow_dispatch:
+    inputs:
+      force:
+        description: "Make a video even if today is not a recommend day"
+        type: boolean
+        default: false
 permissions:
   contents: write
   pages: write
@@ -27,9 +31,13 @@ jobs:
         with:
           python-version: "3.11"
       - run: pip install pillow numpy scipy requests edge-tts
-      - name: Render this week's recommendation short
+      - name: Render the recommendation short
+        id: render
+        env:
+          FORCE_RUN: ${{ github.event.inputs.force == 'true' && '1' || '0' }}
         run: python scripts/recommend_shorts.py
       - name: Save results to the repo
+        if: steps.render.outputs.made == 'true'
         run: |
           git config user.name "pixelpantry-bot"
           git config user.email "pixelpantry-bot@users.noreply.github.com"
@@ -38,12 +46,16 @@ jobs:
           git pull --rebase
           git push
       - uses: actions/configure-pages@v5
+        if: steps.render.outputs.made == 'true'
       - uses: actions/upload-pages-artifact@v3
+        if: steps.render.outputs.made == 'true'
         with:
           path: docs
       - id: deployment
+        if: steps.render.outputs.made == 'true'
         uses: actions/deploy-pages@v4
       - name: Upload to YouTube (scheduled 18:00 KST)
+        if: steps.render.outputs.made == 'true'
         env:
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
@@ -53,5 +65,5 @@ jobs:
           PL=$(python -c "import json,os;print(json.load(open('docs/playlists.json')).get('recommend','') if os.path.exists('docs/playlists.json') else '')")
           python scripts/yt_upload.py --file "docs/recommend/$D.mp4" --playlist "$PL" \
             --title-file docs/recommend/latest_title.txt --desc-file docs/recommend/latest_caption.txt \
-            --tags "스팀할인,스팀세일,게임할인,스팀특가,스팀게임추천,픽셀팬트리" \
+            --tags "스팀게임추천,게임추천,스팀할인,스팀세일,스팀겨울세일,게임할인,스팀특가,픽셀팬트리" \
             --publish-at "${D}T18:00:00+09:00"
