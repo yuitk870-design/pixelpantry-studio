@@ -1,0 +1,160 @@
+{
+ "date": "2026-12-07",
+ "kind": "weekly",
+ "week": "12월 1주차",
+ "title": "이번 주 스팀 세일 TOP 10 — 호그와트 레거시 90% 외 | 팬트리 스코어 (12월 1주차)",
+ "duration": 307.5,
+ "thumb": "longform/2026-12-07_thumb.jpg",
+ "top": [
+  {
+   "app": 990080,
+   "name": "호그와트 레거시",
+   "price": 7980.0,
+   "off": 90,
+   "total": 91,
+   "grade": "S",
+   "s": [
+    20,
+    17,
+    17,
+    17,
+    20
+   ]
+  },
+  {
+   "app": 613100,
+   "name": "하우스 플리퍼",
+   "price": 2350.0,
+   "off": 90,
+   "total": 88,
+   "grade": "A",
+   "s": [
+    20,
+    17,
+    17,
+    17,
+    17
+   ]
+  },
+  {
+   "app": 548430,
+   "name": "Deep Rock Galactic",
+   "price": 9600.0,
+   "off": 70,
+   "total": 88,
+   "grade": "A",
+   "s": [
+    20,
+    20,
+    15,
+    13,
+    20
+   ]
+  },
+  {
+   "app": 1446780,
+   "name": "MONSTER HUNTER RISE",
+   "price": 9960.0,
+   "off": 80,
+   "total": 88,
+   "grade": "A",
+   "s": [
+    16,
+    15,
+    20,
+    17,
+    20
+   ]
+  },
+  {
+   "app": 646570,
+   "name": "Slay the Spire",
+   "price": 6750.0,
+   "off": 75,
+   "total": 87,
+   "grade": "A",
+   "s": [
+    13,
+    20,
+    20,
+    17,
+    17
+   ]
+  },
+  {
+   "app": 2050650,
+   "name": "BIOHAZARD RE:4",
+   "price": 12450.0,
+   "off": 75,
+   "total": 87,
+   "grade": "A",
+   "s": [
+    13,
+    20,
+    17,
+    17,
+    20
+   ]
+  },
+  {
+   "app": 582010,
+   "name": "Monster Hunter: World",
+   "price": 9570.0,
+   "off": 74,
+   "total": 87,
+   "grade": "A",
+   "s": [
+    13,
+    17,
+    20,
+    17,
+    20
+   ]
+  },
+  {
+   "app": 247080,
+   "name": "Crypt of the NecroDancer",
+   "price": 1650.0,
+   "off": 90,
+   "total": 85,
+   "grade": "A",
+   "s": [
+    20,
+    20,
+    17,
+    17,
+    11
+   ]
+  },
+  {
+   "app": 883710,
+   "name": "BIOHAZARD RE:2",
+   "price": 9960.0,
+   "off": 80,
+   "total": 85,
+   "grade": "A",
+   "s": [
+    16,
+    20,
+    15,
+    17,
+    17
+   ]
+  },
+  {
+   "app": 356190,
+   "name": "Middle-earth™: Shadow of War™",
+   "price": 5300.0,
+   "off": 90,
+   "total": 84,
+   "grade": "A",
+   "s": [
+    18,
+    15,
+    17,
+    17,
+    17
+   ]
+  }
+ ]
+}
