@@ -81,14 +81,16 @@ def is_low(g):
 
 
 def pick(games, history):
-    recent = set(str(h["app"]) for h in history[-30:])
+    recent = set(str(h["app"]) for h in history)  # never feature the same game twice
     pool = [g for g in games if g.get("off", 0) >= 25 and (g.get("rating") or 0) >= 70 and g.get("reviews", 0) >= 2000
             and str(g["app"]) not in recent]
     if not pool:
         pool = [g for g in games if g.get("off", 0) >= 20 and str(g["app"]) not in recent]
 
     def score(g):
-        return (1000 if is_low(g) else 0) + g["off"] * 3 + math.log10(max(10, g.get("reviews", 10))) * 25 + (g.get("rating") or 0) * 0.5
+        # cheap games ("커피 한 잔 값") do best on Shorts: ₩5,000 or less gets a big boost
+        cheap = 600 if g["price"] <= 5000 else 0
+        return (1000 if is_low(g) else 0) + cheap + g["off"] * 3 + math.log10(max(10, g.get("reviews", 10))) * 25 + (g.get("rating") or 0) * 0.5
 
     pool.sort(key=score, reverse=True)
     # among the best few deals, pick the one with the highest 팬트리 스코어 (skip VR-only games)
@@ -486,7 +488,7 @@ def main():
         fh.write(caption + "\n")
     history = [h for h in history if h.get("date") != ds] + [{"date": ds, "app": g["app"], "name": g["name"], "no": no}]
     with open(hist_path, "w", encoding="utf-8") as fh:
-        json.dump(history[-90:], fh, ensure_ascii=False, indent=1)
+        json.dump(history[-1000:], fh, ensure_ascii=False, indent=1)
     # keep the repo small: only the last 14 daily videos
     vids = sorted(x for x in os.listdir(OUT) if x.endswith(".mp4"))
     for old in vids[:-14]:
