@@ -1,0 +1,67 @@
+name: Budget cart short (만 원 장바구니)
+on:
+  schedule:
+    - cron: "43 20 * * 0,2,4"   # Sun/Tue/Thu 20:43 UTC = Mon/Wed/Fri 05:43 KST, published 15:00 KST
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Make a video even if today is not Mon/Wed/Fri (KST)"
+        type: boolean
+        default: false
+permissions:
+  contents: write
+concurrency:
+  group: budget-shorts
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install ffmpeg and Korean fonts
+        run: |
+          sudo apt-get update -y
+          sudo apt-get install -y ffmpeg fonts-noto-cjk fonts-noto-cjk-extra
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install pillow numpy scipy requests edge-tts
+      - name: Render the cart short
+        id: render
+        env:
+          FORCE_RUN: ${{ github.event.inputs.force == 'true' && '1' || '0' }}
+        run: python scripts/budget_shorts.py
+      - name: Make sure the playlist exists
+        if: steps.render.outputs.made == 'true'
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: |
+          if ! python -c "import json,sys;sys.exit(0 if json.load(open('docs/playlists.json')).get('budget') else 1)"; then
+            python scripts/yt_setup.py || echo "playlist setup failed (upload continues)"
+          fi
+      - name: Save results to the repo
+        if: steps.render.outputs.made == 'true'
+        run: |
+          git config user.name "pixelpantry-bot"
+          git config user.email "pixelpantry-bot@users.noreply.github.com"
+          git add docs/budget docs/playlists.json
+          git commit -m "budget short $(date -u +%F)" || echo "nothing to commit"
+          git pull --rebase
+          git push
+      - name: Upload to YouTube (scheduled 15:00 KST)
+        if: steps.render.outputs.made == 'true'
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: |
+          D=$(python -c "import json;print(json.load(open('docs/budget/latest.json'))['date'])")
+          PL=$(python -c "import json,os;print(json.load(open('docs/playlists.json')).get('budget','') if os.path.exists('docs/playlists.json') else '')")
+          python scripts/yt_upload.py --file "docs/budget/$D.mp4" --playlist "$PL" \
+            --title-file docs/budget/latest_title.txt --desc-file docs/budget/latest_caption.txt \
+            --tags "스팀할인,스팀세일,스팀겨울세일,만원게임,게임추천,스팀게임추천,픽셀팬트리" \
+            --thumbnail "docs/budget/${D}_thumb.jpg" \
+            --publish-at "${D}T15:00:00+09:00"
