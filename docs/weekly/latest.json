@@ -1,45 +1,9 @@
 {
- "date": "2026-12-03",
- "video": "weekly/2026-12-03.mp4",
- "cover": "weekly/2026-12-03.jpg",
- "duration": 21.5,
+ "date": "2026-12-09",
+ "video": "weekly/2026-12-09.mp4",
+ "cover": "weekly/2026-12-09.jpg",
+ "duration": 21.3,
  "deals": [
-  {
-   "id": 2909400,
-   "name": "FINAL FANTASY VII REBIRTH",
-   "off": 85,
-   "sale": 9420.0,
-   "orig": 62800.0,
-   "store": "https://store.steampowered.com/app/2909400/",
-   "capsule": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2909400/capsule_616x353.jpg"
-  },
-  {
-   "id": 1462040,
-   "name": "FINAL FANTASY VII REMAKE INTERGRADE",
-   "off": 82,
-   "sale": 8960.0,
-   "orig": 49800.0,
-   "store": "https://store.steampowered.com/app/1462040/",
-   "capsule": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1462040/capsule_616x353.jpg"
-  },
-  {
-   "id": 1426210,
-   "name": "It Takes Two",
-   "off": 80,
-   "sale": 8800.0,
-   "orig": 44000.0,
-   "store": "https://store.steampowered.com/app/1426210/",
-   "capsule": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1426210/capsule_616x353.jpg"
-  },
-  {
-   "id": 1174180,
-   "name": "Red Dead Redemption 2",
-   "off": 75,
-   "sale": 18250.0,
-   "orig": 73000.0,
-   "store": "https://store.steampowered.com/app/1174180/",
-   "capsule": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1174180/capsule_616x353.jpg"
-  },
   {
    "id": 1091500,
    "name": "Cyberpunk 2077",
@@ -48,6 +12,42 @@
    "orig": 66000.0,
    "store": "https://store.steampowered.com/app/1091500/",
    "capsule": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1091500/capsule_616x353.jpg"
+  },
+  {
+   "id": 2668510,
+   "name": "Red Dead Redemption",
+   "off": 60,
+   "sale": 24800.0,
+   "orig": 62000.0,
+   "store": "https://store.steampowered.com/app/2668510/",
+   "capsule": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2668510/capsule_616x353.jpg"
+  },
+  {
+   "id": 3240220,
+   "name": "Grand Theft Auto V 인핸스드",
+   "off": 50,
+   "sale": 18390.0,
+   "orig": 36790.0,
+   "store": "https://store.steampowered.com/app/3240220/",
+   "capsule": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3240220/capsule_616x353.jpg"
+  },
+  {
+   "id": 367520,
+   "name": "Hollow Knight",
+   "off": 50,
+   "sale": 8250.0,
+   "orig": 16500.0,
+   "store": "https://store.steampowered.com/app/367520/",
+   "capsule": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/367520/capsule_616x353.jpg"
+  },
+  {
+   "id": 3764200,
+   "name": "BIOHAZARD requiem",
+   "off": 43,
+   "sale": 45490.0,
+   "orig": 79800.0,
+   "store": "https://store.steampowered.com/app/3764200/",
+   "capsule": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3764200/capsule_616x353.jpg"
   }
  ]
 }
