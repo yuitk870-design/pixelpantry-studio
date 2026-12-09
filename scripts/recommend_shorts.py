@@ -72,7 +72,7 @@ def pick(games, theme, recent, strict=False):
         return (g.get("rating") or 0) * 2 + math.log10(max(10, g.get("reviews", 10))) * 10 + g.get("off", 0) * 0.5
 
     for relax in ((False,) if strict else (False, True)):
-        pool = [g for g in games if g.get("off", 0) >= 20 and str(g["app"]) not in recent
+        pool = [g for g in games if g.get("off", 0) >= 20 and str(g["app"]) not in recent and not DS.touchy(g)
                 and (g.get("rating") or 0) >= 80 and (relax or theme["ok"](g))]
         pool.sort(key=score, reverse=True)
         picked = []

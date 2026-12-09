@@ -30,6 +30,15 @@ EVENTS = [
 SALES = [e for e in EVENTS if "세일" in e["name"]]
 
 
+# games we never feature: notoriously controversial or adult content (the channel stays family-friendly)
+TOUCHY = ("postal", "hatred", "agony", "house party", "hentai", "sex", "waifu", "nsfw", "porn", "nude", "succubus")
+
+
+def touchy(g):
+    n = (g.get("name") or "").lower()
+    return any(w in n for w in TOUCHY)
+
+
 def sale_day(today):
     """(short sale name, day number) while a big Steam seasonal sale is running (KST dates), else None."""
     for e in SALES:
@@ -83,7 +92,7 @@ def is_low(g):
 def pick(games, history):
     recent = set(str(h["app"]) for h in history)  # never feature the same game twice
     pool = [g for g in games if g.get("off", 0) >= 25 and (g.get("rating") or 0) >= 70 and g.get("reviews", 0) >= 2000
-            and str(g["app"]) not in recent]
+            and str(g["app"]) not in recent and not touchy(g)]
     if not pool:
         pool = [g for g in games if g.get("off", 0) >= 20 and str(g["app"]) not in recent]
 
