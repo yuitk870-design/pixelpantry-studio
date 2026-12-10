@@ -1,34 +1,34 @@
 {
- "date": "2026-12-09",
- "video": "https://yuitk870-design.github.io/pixelpantry-studio/daily/2026-12-09.mp4",
- "cover": "https://yuitk870-design.github.io/pixelpantry-studio/daily/2026-12-09.jpg",
- "duration": 13.8,
- "title": "₩2,600에 Green Hell? 지금이 역대 최저가 (-90%) | 액션·어드벤처 게임 #Shorts",
- "caption": "오늘의 스팀 특가 #58: Green Hell\n\n💰 지금 ₩2,600 (정가 ₩26,000, -90%)\n📉 역대 최저가 약 ₩2,600 → 지금이 최저가 수준!\n👍 스팀 평가 85% (리뷰 27,859개)\n🏆 팬트리 스코어 89점 (A등급) · 판정: 지금 사세요\n📅 스팀 겨울 세일까지 D-9\n\n💬 이 가격이면 산다, 안 산다? 댓글로 알려주세요!\n매일 밤 9시, 오늘의 스팀 특가를 하나씩 소개해요. 구독해 두면 좋은 세일을 놓치지 않아요 🔔\n\n가격은 스팀 한국 스토어 기준이며 바뀔 수 있어요.\n\n#Shorts #스팀할인 #스팀세일 #게임할인 #스팀특가",
- "game": "Green Hell",
- "app": 815370,
+ "date": "2026-12-10",
+ "video": "https://yuitk870-design.github.io/pixelpantry-studio/daily/2026-12-10.mp4",
+ "cover": "https://yuitk870-design.github.io/pixelpantry-studio/daily/2026-12-10.jpg",
+ "duration": 13.9,
+ "title": "커피 한 잔 값 ₩2,600! Blasphemous 역대 최저가 (-90%) | 액션·어드벤처 게임 #Shorts",
+ "caption": "오늘의 스팀 특가 #59: Blasphemous\n\n💰 지금 ₩2,600 (정가 ₩26,000, -90%)\n📉 역대 최저가 약 ₩2,600 → 지금이 최저가 수준!\n👍 스팀 평가 90% (리뷰 20,180개)\n🏆 팬트리 스코어 83점 (A등급) · 판정: 지금 사세요\n📅 스팀 겨울 세일까지 D-8\n\n💬 이 가격이면 산다, 안 산다? 댓글로 알려주세요!\n매일 밤 9시, 오늘의 스팀 특가를 하나씩 소개해요. 구독해 두면 좋은 세일을 놓치지 않아요 🔔\n\n가격은 스팀 한국 스토어 기준이며 바뀔 수 있어요.\n\n#Shorts #스팀할인 #스팀세일 #게임할인 #스팀특가",
+ "game": "Blasphemous",
+ "app": 774361,
  "price": 2600.0,
  "regular": 26000.0,
  "off": 90,
  "low_krw": 2600.0,
  "is_low": true,
- "no": 58,
- "variant": "price_q",
- "thumb": "https://yuitk870-design.github.io/pixelpantry-studio/daily/2026-12-09_thumb.jpg",
+ "no": 59,
+ "variant": "coffee",
+ "thumb": "https://yuitk870-design.github.io/pixelpantry-studio/daily/2026-12-10_thumb.jpg",
  "score": {
-  "total": 89,
+  "total": 83,
   "grade": "A",
   "s": [
    20,
+   17,
    15,
    17,
-   17,
-   20
+   14
   ],
   "ko": "text",
   "deck": 3,
-  "hours": 8.3,
-  "won_per_hour": 314,
-  "ccu": 10022
+  "hours": 3.6,
+  "won_per_hour": 726,
+  "ccu": 1230
  }
 }
