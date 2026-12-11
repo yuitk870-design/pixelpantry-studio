@@ -1,0 +1,36 @@
+{
+ "date": "2026-12-11",
+ "budget": 10000,
+ "duration": 23.4,
+ "title": "₩10,000으로 스팀 게임 4개 산다면? — Before Your Eyes, Crypt of the NecroDancer 외 #Shorts",
+ "games": [
+  {
+   "app": 1082430,
+   "name": "Before Your Eyes",
+   "price": 1100.0,
+   "off": 90,
+   "rating": 98
+  },
+  {
+   "app": 247080,
+   "name": "Crypt of the NecroDancer",
+   "price": 1650.0,
+   "off": 90,
+   "rating": 95
+  },
+  {
+   "app": 391540,
+   "name": "Undertale",
+   "price": 2100.0,
+   "off": 80,
+   "rating": 96
+  },
+  {
+   "app": 1424330,
+   "name": "Wobbledogs",
+   "price": 5120.0,
+   "off": 75,
+   "rating": 98
+  }
+ ]
+}
