@@ -1,39 +1,39 @@
 {
- "date": "2026-12-10",
- "video": "recommend/2026-12-10.mp4",
- "video_url": "https://yuitk870-design.github.io/pixelpantry-studio/recommend/2026-12-10.mp4",
- "cover": "recommend/2026-12-10.jpg",
- "duration": 23.9,
- "theme": "역대 최저가 대작",
- "title": "스팀 역대 최저가 대작 추천 3 — Dying Light, Deep Rock Galactic #Shorts",
- "caption": "오늘의 추천 게임 · 역대 최저가 대작 🎮\n유명한 게임이 지금 가장 싸요\n\n1. Dying Light — ₩2,740 (-90%) · 스팀 평가 94% · 리뷰 100,630개 · 한국어 지원\n2. Deep Rock Galactic — ₩9,600 (-70%) · 스팀 평가 97% · 리뷰 171,467개 · 한국어 지원\n3. 하우스 플리퍼 — ₩2,350 (-90%) · 스팀 평가 94% · 리뷰 45,876개 · 한국어 지원\n\n💬 셋 중에 하나만 산다면? 댓글로 번호를 남겨주세요!\n\n스팀 평가와 리뷰 수, 할인 정보를 바탕으로 고른 목록이에요.\n매주 화·목·토 추천 게임, 매일 밤 9시 오늘의 스팀 특가를 올려요. 구독해 두면 좋은 세일을 놓치지 않아요 🔔\n\n가격은 스팀 한국 스토어 기준이며 바뀔 수 있어요.\n\n#Shorts #스팀게임추천 #스팀할인 #스팀세일 #게임추천 #스팀특가",
+ "date": "2026-12-12",
+ "video": "recommend/2026-12-12.mp4",
+ "video_url": "https://yuitk870-design.github.io/pixelpantry-studio/recommend/2026-12-12.mp4",
+ "cover": "recommend/2026-12-12.jpg",
+ "duration": 24.5,
+ "theme": "만원 이하 꿀게임",
+ "title": "스팀 만원 이하 꿀게임 추천 3 — BIOHAZARD RE:2, Inscryption #Shorts",
+ "caption": "오늘의 추천 게임 · 만원 이하 꿀게임 🎮\n만 원도 안 되는데 평가는 최고\n\n1. BIOHAZARD RE:2 — ₩9,960 (-80%) · 스팀 평가 96% · 리뷰 61,460개 · 한국어 지원\n2. Inscryption — ₩5,500 (-75%) · 스팀 평가 96% · 리뷰 77,490개 · 한국어 지원\n3. Crypt of the NecroDancer — ₩1,650 (-90%) · 스팀 평가 95% · 리뷰 12,618개 · 한국어 지원\n\n💬 셋 중에 하나만 산다면? 댓글로 번호를 남겨주세요!\n\n스팀 평가와 리뷰 수, 할인 정보를 바탕으로 고른 목록이에요.\n매주 화·목·토 추천 게임, 매일 밤 9시 오늘의 스팀 특가를 올려요. 구독해 두면 좋은 세일을 놓치지 않아요 🔔\n\n가격은 스팀 한국 스토어 기준이며 바뀔 수 있어요.\n\n#Shorts #스팀게임추천 #스팀할인 #스팀세일 #게임추천 #스팀특가",
  "games": [
   {
-   "app": 239140,
-   "name": "Dying Light",
-   "price": 2740.0,
-   "regular": 27400.0,
-   "off": 90,
-   "rating": 94,
-   "reviews": 100630
+   "app": 883710,
+   "name": "BIOHAZARD RE:2",
+   "price": 9960.0,
+   "regular": 49800.0,
+   "off": 80,
+   "rating": 96,
+   "reviews": 61460
   },
   {
-   "app": 548430,
-   "name": "Deep Rock Galactic",
-   "price": 9600.0,
-   "regular": 32000.0,
-   "off": 70,
-   "rating": 97,
-   "reviews": 171467
+   "app": 1092790,
+   "name": "Inscryption",
+   "price": 5500.0,
+   "regular": 22000.0,
+   "off": 75,
+   "rating": 96,
+   "reviews": 77490
   },
   {
-   "app": 613100,
-   "name": "하우스 플리퍼",
-   "price": 2350.0,
-   "regular": 23500.0,
+   "app": 247080,
+   "name": "Crypt of the NecroDancer",
+   "price": 1650.0,
+   "regular": 16500.0,
    "off": 90,
-   "rating": 94,
-   "reviews": 45876
+   "rating": 95,
+   "reviews": 12618
   }
  ]
 }
