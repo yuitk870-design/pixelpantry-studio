@@ -1,0 +1,160 @@
+{
+ "date": "2026-12-14",
+ "kind": "weekly",
+ "week": "12월 2주차",
+ "title": "이번 주 스팀 세일 TOP 10 — Dying Light 90% 외 | 팬트리 스코어 (12월 2주차)",
+ "duration": 309.2,
+ "thumb": "longform/2026-12-14_thumb.jpg",
+ "top": [
+  {
+   "app": 239140,
+   "name": "Dying Light",
+   "price": 2740.0,
+   "off": 90,
+   "total": 94,
+   "grade": "S",
+   "s": [
+    20,
+    17,
+    20,
+    17,
+    20
+   ]
+  },
+  {
+   "app": 815370,
+   "name": "Green Hell",
+   "price": 2600.0,
+   "off": 90,
+   "total": 92,
+   "grade": "S",
+   "s": [
+    20,
+    15,
+    20,
+    17,
+    20
+   ]
+  },
+  {
+   "app": 361420,
+   "name": "ASTRONEER",
+   "price": 3200.0,
+   "off": 90,
+   "total": 90,
+   "grade": "S",
+   "s": [
+    20,
+    17,
+    20,
+    13,
+    20
+   ]
+  },
+  {
+   "app": 646570,
+   "name": "Slay the Spire",
+   "price": 6750.0,
+   "off": 75,
+   "total": 90,
+   "grade": "S",
+   "s": [
+    13,
+    20,
+    20,
+    17,
+    20
+   ]
+  },
+  {
+   "app": 613100,
+   "name": "하우스 플리퍼",
+   "price": 2350.0,
+   "off": 90,
+   "total": 88,
+   "grade": "A",
+   "s": [
+    20,
+    17,
+    17,
+    17,
+    17
+   ]
+  },
+  {
+   "app": 548430,
+   "name": "Deep Rock Galactic",
+   "price": 9600.0,
+   "off": 70,
+   "total": 88,
+   "grade": "A",
+   "s": [
+    20,
+    20,
+    15,
+    13,
+    20
+   ]
+  },
+  {
+   "app": 1446780,
+   "name": "MONSTER HUNTER RISE",
+   "price": 9960.0,
+   "off": 80,
+   "total": 88,
+   "grade": "A",
+   "s": [
+    16,
+    15,
+    20,
+    17,
+    20
+   ]
+  },
+  {
+   "app": 1092790,
+   "name": "Inscryption",
+   "price": 5500.0,
+   "off": 75,
+   "total": 87,
+   "grade": "A",
+   "s": [
+    20,
+    20,
+    17,
+    13,
+    17
+   ]
+  },
+  {
+   "app": 582010,
+   "name": "Monster Hunter: World",
+   "price": 9570.0,
+   "off": 74,
+   "total": 87,
+   "grade": "A",
+   "s": [
+    13,
+    17,
+    20,
+    17,
+    20
+   ]
+  },
+  {
+   "app": 247080,
+   "name": "Crypt of the NecroDancer",
+   "price": 1650.0,
+   "off": 90,
+   "total": 85,
+   "grade": "A",
+   "s": [
+    20,
+    20,
+    17,
+    17,
+    11
+   ]
+  }
+ ]
+}

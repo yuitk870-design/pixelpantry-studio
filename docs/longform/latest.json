@@ -1,22 +1,67 @@
 {
- "date": "2026-12-07",
+ "date": "2026-12-14",
  "kind": "weekly",
- "week": "12월 1주차",
- "title": "이번 주 스팀 세일 TOP 10 — 호그와트 레거시 90% 외 | 팬트리 스코어 (12월 1주차)",
- "duration": 307.5,
- "thumb": "longform/2026-12-07_thumb.jpg",
+ "week": "12월 2주차",
+ "title": "이번 주 스팀 세일 TOP 10 — Dying Light 90% 외 | 팬트리 스코어 (12월 2주차)",
+ "duration": 309.2,
+ "thumb": "longform/2026-12-14_thumb.jpg",
  "top": [
   {
-   "app": 990080,
-   "name": "호그와트 레거시",
-   "price": 7980.0,
+   "app": 239140,
+   "name": "Dying Light",
+   "price": 2740.0,
    "off": 90,
-   "total": 91,
+   "total": 94,
    "grade": "S",
    "s": [
     20,
     17,
+    20,
     17,
+    20
+   ]
+  },
+  {
+   "app": 815370,
+   "name": "Green Hell",
+   "price": 2600.0,
+   "off": 90,
+   "total": 92,
+   "grade": "S",
+   "s": [
+    20,
+    15,
+    20,
+    17,
+    20
+   ]
+  },
+  {
+   "app": 361420,
+   "name": "ASTRONEER",
+   "price": 3200.0,
+   "off": 90,
+   "total": 90,
+   "grade": "S",
+   "s": [
+    20,
+    17,
+    20,
+    13,
+    20
+   ]
+  },
+  {
+   "app": 646570,
+   "name": "Slay the Spire",
+   "price": 6750.0,
+   "off": 75,
+   "total": 90,
+   "grade": "S",
+   "s": [
+    13,
+    20,
+    20,
     17,
     20
    ]
@@ -67,33 +112,18 @@
    ]
   },
   {
-   "app": 646570,
-   "name": "Slay the Spire",
-   "price": 6750.0,
+   "app": 1092790,
+   "name": "Inscryption",
+   "price": 5500.0,
    "off": 75,
    "total": 87,
    "grade": "A",
    "s": [
-    13,
     20,
     20,
     17,
+    13,
     17
-   ]
-  },
-  {
-   "app": 2050650,
-   "name": "BIOHAZARD RE:4",
-   "price": 12450.0,
-   "off": 75,
-   "total": 87,
-   "grade": "A",
-   "s": [
-    13,
-    20,
-    17,
-    17,
-    20
    ]
   },
   {
@@ -124,36 +154,6 @@
     17,
     17,
     11
-   ]
-  },
-  {
-   "app": 883710,
-   "name": "BIOHAZARD RE:2",
-   "price": 9960.0,
-   "off": 80,
-   "total": 85,
-   "grade": "A",
-   "s": [
-    16,
-    20,
-    15,
-    17,
-    17
-   ]
-  },
-  {
-   "app": 356190,
-   "name": "Middle-earth™: Shadow of War™",
-   "price": 5300.0,
-   "off": 90,
-   "total": 84,
-   "grade": "A",
-   "s": [
-    18,
-    15,
-    17,
-    17,
-    17
    ]
   }
  ]
