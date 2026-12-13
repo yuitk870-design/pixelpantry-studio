@@ -1,0 +1,34 @@
+{
+ "date": "2026-12-13",
+ "video": "https://yuitk870-design.github.io/pixelpantry-studio/daily/2026-12-13.mp4",
+ "cover": "https://yuitk870-design.github.io/pixelpantry-studio/daily/2026-12-13.jpg",
+ "duration": 13.9,
+ "title": "평가 98% 명작 Before Your Eyes, 역대 최저가 ₩1,100 (-90%) | 어드벤처·인디 게임 #Shorts",
+ "caption": "오늘의 스팀 특가 #62: Before Your Eyes\n\n💰 지금 ₩1,100 (정가 ₩11,000, -90%)\n📉 역대 최저가 약 ₩1,100 → 지금이 최저가 수준!\n👍 스팀 평가 98% (리뷰 16,032개)\n🏆 팬트리 스코어 81점 (A등급) · 판정: 지금 사세요\n   아쉬운 점: 지금 하는 사람이 적어요 (동접 163명)\n📅 스팀 겨울 세일까지 D-5\n\n💬 이 가격이면 산다, 안 산다? 댓글로 알려주세요!\n매일 밤 9시, 오늘의 스팀 특가를 하나씩 소개해요. 구독해 두면 좋은 세일을 놓치지 않아요 🔔\n\n가격은 스팀 한국 스토어 기준이며 바뀔 수 있어요.\n\n#Shorts #스팀할인 #스팀세일 #게임할인 #스팀특가",
+ "game": "Before Your Eyes",
+ "app": 1082430,
+ "price": 1100.0,
+ "regular": 11000.0,
+ "off": 90,
+ "low_krw": 1100.0,
+ "is_low": true,
+ "no": 62,
+ "variant": "rating",
+ "thumb": "https://yuitk870-design.github.io/pixelpantry-studio/daily/2026-12-13_thumb.jpg",
+ "score": {
+  "total": 81,
+  "grade": "A",
+  "s": [
+   20,
+   20,
+   17,
+   13,
+   11
+  ],
+  "ko": "text",
+  "deck": 2,
+  "hours": 2.0,
+  "won_per_hour": 541,
+  "ccu": 163
+ }
+}
