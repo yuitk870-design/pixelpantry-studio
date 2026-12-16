@@ -1,26 +1,26 @@
 {
- "date": "2026-12-09",
- "video": "weekly/2026-12-09.mp4",
- "cover": "weekly/2026-12-09.jpg",
- "duration": 21.3,
+ "date": "2026-12-16",
+ "video": "weekly/2026-12-16.mp4",
+ "cover": "weekly/2026-12-16.jpg",
+ "duration": 20.7,
  "deals": [
   {
-   "id": 1091500,
-   "name": "Cyberpunk 2077",
-   "off": 70,
-   "sale": 19800.0,
-   "orig": 66000.0,
-   "store": "https://store.steampowered.com/app/1091500/",
-   "capsule": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1091500/capsule_616x353.jpg"
+   "id": 361420,
+   "name": "ASTRONEER",
+   "off": 90,
+   "sale": 3200.0,
+   "orig": 32000.0,
+   "store": "https://store.steampowered.com/app/361420/",
+   "capsule": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/361420/capsule_616x353.jpg"
   },
   {
-   "id": 2668510,
-   "name": "Red Dead Redemption",
+   "id": 261550,
+   "name": "Mount & Blade II: Bannerlord",
    "off": 60,
-   "sale": 24800.0,
-   "orig": 62000.0,
-   "store": "https://store.steampowered.com/app/2668510/",
-   "capsule": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2668510/capsule_616x353.jpg"
+   "sale": 24000.0,
+   "orig": 60000.0,
+   "store": "https://store.steampowered.com/app/261550/",
+   "capsule": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/261550/capsule_616x353.jpg"
   },
   {
    "id": 3240220,
@@ -32,22 +32,22 @@
    "capsule": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3240220/capsule_616x353.jpg"
   },
   {
-   "id": 367520,
-   "name": "Hollow Knight",
+   "id": 1888160,
+   "name": "아머드 코어 VI 루비콘의 화염",
    "off": 50,
-   "sale": 8250.0,
-   "orig": 16500.0,
-   "store": "https://store.steampowered.com/app/367520/",
-   "capsule": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/367520/capsule_616x353.jpg"
+   "sale": 34900.0,
+   "orig": 69800.0,
+   "store": "https://store.steampowered.com/app/1888160/",
+   "capsule": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1888160/capsule_616x353.jpg"
   },
   {
-   "id": 3764200,
-   "name": "BIOHAZARD requiem",
-   "off": 43,
-   "sale": 45490.0,
-   "orig": 79800.0,
-   "store": "https://store.steampowered.com/app/3764200/",
-   "capsule": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3764200/capsule_616x353.jpg"
+   "id": 3768760,
+   "name": "007 퍼스트 라이트",
+   "off": 50,
+   "sale": 44500.0,
+   "orig": 89000.0,
+   "store": "https://store.steampowered.com/app/3768760/",
+   "capsule": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3768760/capsule_616x353.jpg"
   }
  ]
 }
