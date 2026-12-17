@@ -1,39 +1,39 @@
 {
- "date": "2026-12-17",
- "video": "recommend/2026-12-17.mp4",
- "video_url": "https://yuitk870-design.github.io/pixelpantry-studio/recommend/2026-12-17.mp4",
- "cover": "recommend/2026-12-17.jpg",
- "duration": 27.6,
- "theme": "전략·시뮬레이션 명작",
- "title": "스팀 전략·시뮬레이션 명작 추천 3 — Car Mechanic Simulator 2021, Wobbledogs #Shorts",
- "caption": "오늘의 추천 게임 · 전략·시뮬레이션 명작 🎮\n머리 쓰는 게임 좋아하면 딱\n\n1. Car Mechanic Simulator 2021 — ₩2,700 (-90%) · 스팀 평가 95% · 리뷰 17,425개 · 한국어 지원\n2. Wobbledogs — ₩5,120 (-75%) · 스팀 평가 98% · 리뷰 12,181개 · 한국어 지원\n3. This War of Mine — ₩2,150 (-90%) · 스팀 평가 92% · 리뷰 23,194개 · 한국어 지원\n\n💬 셋 중에 하나만 산다면? 댓글로 번호를 남겨주세요!\n\n스팀 평가와 리뷰 수, 할인 정보를 바탕으로 고른 목록이에요.\n매주 화·목·토 추천 게임, 매일 밤 9시 오늘의 스팀 특가를 올려요. 구독해 두면 좋은 세일을 놓치지 않아요 🔔\n\n가격은 스팀 한국 스토어 기준이며 바뀔 수 있어요.\n\n#Shorts #스팀게임추천 #스팀할인 #스팀세일 #게임추천 #스팀특가",
+ "date": "2026-12-18",
+ "video": "recommend/2026-12-18.mp4",
+ "video_url": "https://yuitk870-design.github.io/pixelpantry-studio/recommend/2026-12-18.mp4",
+ "cover": "recommend/2026-12-18.jpg",
+ "duration": 23.6,
+ "theme": "손맛 좋은 액션 게임",
+ "title": "[스팀 겨울 세일 1일차] 손맛 좋은 액션 게임 추천 3 — Portal 2, Left 4 Dead 2 #Shorts",
+ "caption": "스팀 겨울 세일 1일차 추천 · 손맛 좋은 액션 게임 🎮\n타격감 좋은 액션 게임\n\n1. Portal 2 — ₩2,200 (-80%) · 스팀 평가 98% · 리뷰 175,591개 · 한국어 지원\n2. Left 4 Dead 2 — ₩2,200 (-80%) · 스팀 평가 97% · 리뷰 236,026개 · 한국어 지원\n3. Portal — ₩2,200 (-80%) · 스팀 평가 98% · 리뷰 85,625개 · 한국어 지원\n\n💬 셋 중에 하나만 산다면? 댓글로 번호를 남겨주세요!\n\n스팀 평가와 리뷰 수, 할인 정보를 바탕으로 고른 목록이에요.\n세일 기간엔 매일 추천 게임, 매일 밤 9시 오늘의 스팀 특가를 올려요. 구독해 두면 좋은 세일을 놓치지 않아요 🔔\n\n가격은 스팀 한국 스토어 기준이며 바뀔 수 있어요.\n\n#Shorts #스팀게임추천 #스팀할인 #스팀세일 #게임추천 #스팀특가",
  "games": [
   {
-   "app": 1190000,
-   "name": "Car Mechanic Simulator 2021",
-   "price": 2700.0,
-   "regular": 27000.0,
-   "off": 90,
-   "rating": 95,
-   "reviews": 17425
-  },
-  {
-   "app": 1424330,
-   "name": "Wobbledogs",
-   "price": 5120.0,
-   "regular": 20500.0,
-   "off": 75,
+   "app": 620,
+   "name": "Portal 2",
+   "price": 2200.0,
+   "regular": 11000.0,
+   "off": 80,
    "rating": 98,
-   "reviews": 12181
+   "reviews": 175591
   },
   {
-   "app": 282070,
-   "name": "This War of Mine",
-   "price": 2150.0,
-   "regular": 21500.0,
-   "off": 90,
-   "rating": 92,
-   "reviews": 23194
+   "app": 550,
+   "name": "Left 4 Dead 2",
+   "price": 2200.0,
+   "regular": 11000.0,
+   "off": 80,
+   "rating": 97,
+   "reviews": 236026
+  },
+  {
+   "app": 400,
+   "name": "Portal",
+   "price": 2200.0,
+   "regular": 11000.0,
+   "off": 80,
+   "rating": 98,
+   "reviews": 85625
   }
  ]
 }

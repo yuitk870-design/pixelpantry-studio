@@ -1,0 +1,39 @@
+{
+ "date": "2026-12-18",
+ "video": "recommend/2026-12-18.mp4",
+ "video_url": "https://yuitk870-design.github.io/pixelpantry-studio/recommend/2026-12-18.mp4",
+ "cover": "recommend/2026-12-18.jpg",
+ "duration": 23.6,
+ "theme": "손맛 좋은 액션 게임",
+ "title": "[스팀 겨울 세일 1일차] 손맛 좋은 액션 게임 추천 3 — Portal 2, Left 4 Dead 2 #Shorts",
+ "caption": "스팀 겨울 세일 1일차 추천 · 손맛 좋은 액션 게임 🎮\n타격감 좋은 액션 게임\n\n1. Portal 2 — ₩2,200 (-80%) · 스팀 평가 98% · 리뷰 175,591개 · 한국어 지원\n2. Left 4 Dead 2 — ₩2,200 (-80%) · 스팀 평가 97% · 리뷰 236,026개 · 한국어 지원\n3. Portal — ₩2,200 (-80%) · 스팀 평가 98% · 리뷰 85,625개 · 한국어 지원\n\n💬 셋 중에 하나만 산다면? 댓글로 번호를 남겨주세요!\n\n스팀 평가와 리뷰 수, 할인 정보를 바탕으로 고른 목록이에요.\n세일 기간엔 매일 추천 게임, 매일 밤 9시 오늘의 스팀 특가를 올려요. 구독해 두면 좋은 세일을 놓치지 않아요 🔔\n\n가격은 스팀 한국 스토어 기준이며 바뀔 수 있어요.\n\n#Shorts #스팀게임추천 #스팀할인 #스팀세일 #게임추천 #스팀특가",
+ "games": [
+  {
+   "app": 620,
+   "name": "Portal 2",
+   "price": 2200.0,
+   "regular": 11000.0,
+   "off": 80,
+   "rating": 98,
+   "reviews": 175591
+  },
+  {
+   "app": 550,
+   "name": "Left 4 Dead 2",
+   "price": 2200.0,
+   "regular": 11000.0,
+   "off": 80,
+   "rating": 97,
+   "reviews": 236026
+  },
+  {
+   "app": 400,
+   "name": "Portal",
+   "price": 2200.0,
+   "regular": 11000.0,
+   "off": 80,
+   "rating": 98,
+   "reviews": 85625
+  }
+ ]
+}
