@@ -1,35 +1,35 @@
 {
- "date": "2026-12-16",
- "budget": 20000,
- "duration": 15.9,
- "title": "₩20,000으로 스팀 게임 4개 산다면? — This War of Mine, Vampire Survivors 외 #Shorts",
+ "date": "2026-12-18",
+ "budget": 10000,
+ "duration": 20.1,
+ "title": "[스팀 겨울 세일 1일차] ₩10,000으로 스팀 게임 4개 산다면? — Slime Rancher, Portal 2 외 #Shorts",
  "games": [
   {
-   "app": 282070,
-   "name": "This War of Mine",
+   "app": 433340,
+   "name": "Slime Rancher",
    "price": 2150.0,
    "off": 90,
-   "rating": 92
-  },
-  {
-   "app": 1794680,
-   "name": "Vampire Survivors",
-   "price": 3750.0,
-   "off": 25,
    "rating": 98
   },
   {
-   "app": 420530,
-   "name": "OneShot",
-   "price": 4400.0,
-   "off": 60,
+   "app": 620,
+   "name": "Portal 2",
+   "price": 2200.0,
+   "off": 80,
    "rating": 98
   },
   {
-   "app": 548430,
-   "name": "Deep Rock Galactic",
-   "price": 9600.0,
-   "off": 70,
+   "app": 22380,
+   "name": "Fallout: New Vegas",
+   "price": 2750.0,
+   "off": 75,
+   "rating": 96
+  },
+  {
+   "app": 205100,
+   "name": "Dishonored",
+   "price": 2880.0,
+   "off": 75,
    "rating": 97
   }
  ]
