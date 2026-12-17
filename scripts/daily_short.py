@@ -101,6 +101,10 @@ def pick(games, history):
         cheap = 600 if g["price"] <= 5000 else 0
         return (1000 if is_low(g) else 0) + cheap + g["off"] * 3 + math.log10(max(10, g.get("reviews", 10))) * 25 + (g.get("rating") or 0) * 0.5
 
+    # cheap games are what works on Shorts: only ₩10,000 or less, unless there is none at all
+    cheap_pool = [g for g in pool if g["price"] <= 10000]
+    if cheap_pool:
+        pool = cheap_pool
     pool.sort(key=score, reverse=True)
     # among the best few deals, pick the one with the highest 팬트리 스코어 (skip VR-only games)
     best = None
