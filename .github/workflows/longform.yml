@@ -3,6 +3,7 @@ on:
   schedule:
     - cron: "13 6 * * 0"     # Sunday 06:13 UTC = 15:13 KST, published 19:00 KST
     - cron: "41 18 17 12 *"  # Dec 17 18:41 UTC = Dec 18 03:41 KST, right after the Steam winter sale starts
+    - cron: "41 5 23 12 *"   # Dec 23 05:41 UTC = 14:41 KST: winter special re-run (the 12/18 one failed), published 19:00 KST
   workflow_dispatch:
     inputs:
       kind:
@@ -37,6 +38,8 @@ jobs:
             echo "kind=${{ inputs.kind }}" >> $GITHUB_OUTPUT; echo "mode=${{ inputs.mode }}" >> $GITHUB_OUTPUT
           elif [ "${{ github.event.schedule }}" = "41 18 17 12 *" ]; then
             echo "kind=winter" >> $GITHUB_OUTPUT; echo "mode=now" >> $GITHUB_OUTPUT
+          elif [ "${{ github.event.schedule }}" = "41 5 23 12 *" ]; then
+            echo "kind=winter" >> $GITHUB_OUTPUT; echo "mode=scheduled" >> $GITHUB_OUTPUT
           else
             echo "kind=weekly" >> $GITHUB_OUTPUT; echo "mode=scheduled" >> $GITHUB_OUTPUT
           fi
