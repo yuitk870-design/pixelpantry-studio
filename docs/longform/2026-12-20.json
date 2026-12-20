@@ -1,0 +1,160 @@
+{
+ "date": "2026-12-20",
+ "kind": "weekly",
+ "week": "12월 3주차",
+ "title": "이번 주 스팀 세일 TOP 10 — Dying Light 90% 외 | 팬트리 스코어 (12월 3주차)",
+ "duration": 304.3,
+ "thumb": "longform/2026-12-20_thumb.jpg",
+ "top": [
+  {
+   "app": 239140,
+   "name": "Dying Light",
+   "price": 2740.0,
+   "off": 90,
+   "total": 94,
+   "grade": "S",
+   "s": [
+    20,
+    17,
+    20,
+    17,
+    20
+   ]
+  },
+  {
+   "app": 1190000,
+   "name": "Car Mechanic Simulator 2021",
+   "price": 2700.0,
+   "off": 90,
+   "total": 94,
+   "grade": "S",
+   "s": [
+    20,
+    20,
+    20,
+    17,
+    17
+   ]
+  },
+  {
+   "app": 550,
+   "name": "Left 4 Dead 2",
+   "price": 2200.0,
+   "off": 80,
+   "total": 93,
+   "grade": "S",
+   "s": [
+    16,
+    20,
+    20,
+    17,
+    20
+   ]
+  },
+  {
+   "app": 218620,
+   "name": "PAYDAY 2",
+   "price": 1070.0,
+   "off": 90,
+   "total": 92,
+   "grade": "S",
+   "s": [
+    20,
+    15,
+    20,
+    17,
+    20
+   ]
+  },
+  {
+   "app": 990080,
+   "name": "호그와트 레거시",
+   "price": 7980.0,
+   "off": 90,
+   "total": 91,
+   "grade": "S",
+   "s": [
+    20,
+    17,
+    17,
+    17,
+    20
+   ]
+  },
+  {
+   "app": 8930,
+   "name": "Sid Meier's Civilization® V",
+   "price": 3200.0,
+   "off": 90,
+   "total": 91,
+   "grade": "S",
+   "s": [
+    18,
+    20,
+    20,
+    13,
+    20
+   ]
+  },
+  {
+   "app": 1222140,
+   "name": "Detroit: Become Human",
+   "price": 4550.0,
+   "off": 90,
+   "total": 91,
+   "grade": "S",
+   "s": [
+    20,
+    20,
+    17,
+    17,
+    17
+   ]
+  },
+  {
+   "app": 433340,
+   "name": "Slime Rancher",
+   "price": 2150.0,
+   "off": 90,
+   "total": 90,
+   "grade": "S",
+   "s": [
+    20,
+    20,
+    20,
+    13,
+    17
+   ]
+  },
+  {
+   "app": 361420,
+   "name": "ASTRONEER",
+   "price": 3200.0,
+   "off": 90,
+   "total": 90,
+   "grade": "S",
+   "s": [
+    20,
+    17,
+    20,
+    13,
+    20
+   ]
+  },
+  {
+   "app": 620,
+   "name": "Portal 2",
+   "price": 2200.0,
+   "off": 80,
+   "total": 90,
+   "grade": "S",
+   "s": [
+    16,
+    20,
+    20,
+    17,
+    17
+   ]
+  }
+ ]
+}
