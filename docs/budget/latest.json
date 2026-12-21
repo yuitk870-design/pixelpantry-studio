@@ -1,36 +1,29 @@
 {
- "date": "2026-12-18",
- "budget": 10000,
- "duration": 20.1,
- "title": "[스팀 겨울 세일 1일차] ₩10,000으로 스팀 게임 4개 산다면? — Slime Rancher, Portal 2 외 #Shorts",
+ "date": "2026-12-21",
+ "budget": 5000,
+ "duration": 16.8,
+ "title": "[스팀 겨울 세일 4일차] ₩5,000으로 스팀 게임 3개 산다면? — Super Hexagon, Cruelty Squad 외 #Shorts",
  "games": [
   {
-   "app": 433340,
-   "name": "Slime Rancher",
-   "price": 2150.0,
-   "off": 90,
-   "rating": 98
-  },
-  {
-   "app": 620,
-   "name": "Portal 2",
-   "price": 2200.0,
-   "off": 80,
-   "rating": 98
-  },
-  {
-   "app": 22380,
-   "name": "Fallout: New Vegas",
-   "price": 2750.0,
+   "app": 221640,
+   "name": "Super Hexagon",
+   "price": 850.0,
    "off": 75,
+   "rating": 97
+  },
+  {
+   "app": 1388770,
+   "name": "Cruelty Squad",
+   "price": 2050.0,
+   "off": 90,
    "rating": 96
   },
   {
-   "app": 205100,
-   "name": "Dishonored",
-   "price": 2880.0,
-   "off": 75,
-   "rating": 97
+   "app": 1250,
+   "name": "Killing Floor",
+   "price": 2100.0,
+   "off": 90,
+   "rating": 96
   }
  ]
 }
