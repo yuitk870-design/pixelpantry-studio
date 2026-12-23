@@ -1,7 +1,7 @@
 name: Recommended games short
 on:
   schedule:
-    - cron: "23 20 * * *"   # daily 20:23 UTC = 05:23 KST; the script only makes a video on Tue/Thu/Sat KST or during a big Steam sale
+    - cron: "23 20 * * *"   # daily 20:23 UTC = 05:23 KST; the script only makes a video on Tue/Thu/Sat KST
   workflow_dispatch:
     inputs:
       force:
