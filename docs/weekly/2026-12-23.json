@@ -1,0 +1,53 @@
+{
+ "date": "2026-12-23",
+ "video": "weekly/2026-12-23.mp4",
+ "cover": "weekly/2026-12-23.jpg",
+ "duration": 21.0,
+ "deals": [
+  {
+   "id": 1426210,
+   "name": "It Takes Two",
+   "off": 80,
+   "sale": 8800.0,
+   "orig": 44000.0,
+   "store": "https://store.steampowered.com/app/1426210/",
+   "capsule": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1426210/capsule_616x353.jpg"
+  },
+  {
+   "id": 1091500,
+   "name": "Cyberpunk 2077",
+   "off": 70,
+   "sale": 19800.0,
+   "orig": 66000.0,
+   "store": "https://store.steampowered.com/app/1091500/",
+   "capsule": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1091500/capsule_616x353.jpg"
+  },
+  {
+   "id": 413150,
+   "name": "Stardew Valley",
+   "off": 40,
+   "sale": 9600.0,
+   "orig": 16000.0,
+   "store": "https://store.steampowered.com/app/413150/",
+   "capsule": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/413150/capsule_616x353.jpg"
+  },
+  {
+   "id": 1086940,
+   "name": "Baldur's Gate 3",
+   "off": 35,
+   "sale": 42900.0,
+   "orig": 66000.0,
+   "store": "https://store.steampowered.com/app/1086940/",
+   "capsule": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1086940/capsule_616x353.jpg"
+  },
+  {
+   "id": 1245620,
+   "name": "ELDEN RING",
+   "off": 35,
+   "sale": 42120.0,
+   "orig": 64800.0,
+   "store": "https://store.steampowered.com/app/1245620/",
+   "capsule": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1245620/capsule_616x353.jpg"
+  }
+ ]
+}
