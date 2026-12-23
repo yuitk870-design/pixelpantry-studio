@@ -159,7 +159,7 @@ def render(deals, arts, date_str, out_mp4, out_cover):
     v_cards = [tts.say(tx, rate="+25%") for tx in txt_cards]
     v_out, d_out = tts.say(txt_out, rate="+20%")
     voiced = any(v is not None for v, _ in v_cards)
-    T_INTRO, T_TITLE, T_CARD, T_OUT = 1.8, 1.6, 2.3, 2.6
+    T_INTRO, T_TITLE, T_CARD, T_OUT = 0.0, 1.6, 2.3, 2.6
     if voiced:
         T_TITLE = max(T_TITLE, d_intro + 0.25)
         T_CARD = max(T_CARD, max(dd for _, dd in v_cards) + 0.3)
@@ -177,6 +177,8 @@ def render(deals, arts, date_str, out_mp4, out_cover):
         cues.append((to0, to0 + d_out + 0.3, txt_out.replace("탑 파이브", "TOP 5")))
     caps = PB.Captions(cues)
     n = int(dur * FPS)
+    best = max(d["off"] for d in deals)
+    hook = PB.Hook(arts[:3], [("이번 주 스팀 할인", 130, WHITE, 780), (f"TOP {len(cards)}", 260, YEL, 980), (f"최대 -{best}%", 130, WHITE, 1180)])
     cards[0].save(out_cover.replace(".jpg", ".png"))
     cover = bg.copy().convert("RGBA"); cover.alpha_composite(cards[0], (60, 470))
     text_c(cover, 200, "이번 주 스팀 할인", f(84, True), WHITE); text_c(cover, 310, "TOP PICK", f(60, True), PINK)
@@ -185,14 +187,8 @@ def render(deals, arts, date_str, out_mp4, out_cover):
     def frame(i):
         t = i / FPS
         img = bg.copy().convert("RGBA")
-        if t < T_INTRO + 0.2:
-            a = ease(t / 0.15) * (1 - (ease((t - T_INTRO + 0.3) / 0.4) if t > T_INTRO - 0.3 else 0))
-            brand(img, a)
-        if T_INTRO - 0.1 <= t < t_cards0 + 0.2:
-            a = ease((t - T_INTRO + 0.1) / 0.4) * (1 - (ease((t - t_cards0 + 0.2) / 0.3) if t > t_cards0 - 0.2 else 0))
-            text_c(img, 700, "이번 주 스팀 할인", f(100, True), WHITE, a)
-            text_c(img, 850, f"TOP {len(cards)}", f(150, True), YEL, a)
-            text_c(img, 1060, date_str + " 기준", f(48), GRAY, a)
+        if t < t_cards0:
+            img = hook.frame(t, t_cards0)
         if t_cards0 <= t < t_cards0 + T_CARD * len(cards) + 0.4:
             k = min(len(cards) - 1, int((t - t_cards0) // T_CARD)); lt = t - t_cards0 - k * T_CARD
             text_c(img, 150, "이번 주 스팀 할인", f(64, True), WHITE)
@@ -225,7 +221,7 @@ def render(deals, arts, date_str, out_mp4, out_cover):
                 img.alpha_composite(layer)
                 text_c(img, 1120, "스팀 한국 스토어 원화 가격 기준", f(44), GRAY, b)
                 text_c(img, 1400, "픽셀팬트리 · " + CHANNEL, f(46, True), WHITE, b)
-        caps.draw(img, t, 455)
+        caps.draw(img, t, 455, not_before=t_cards0)
         return img.convert("RGB")
 
     silent = out_mp4 + ".silent.mp4"
@@ -238,7 +234,7 @@ def render(deals, arts, date_str, out_mp4, out_cover):
     # audio: original chiptune + sfx at transitions
     buf = A.music(dur, ["C", "G", "Am", "F"], bpm=124, seed=int(date_str.replace("-", "")) % 97)
     A.place(buf, A.sfx_pop(), 0.0, 0.5); A.place(buf, A.sfx_pop(), 0.12, 0.35)
-    A.place(buf, A.sfx_whoosh(0.4), T_INTRO - 0.1, 0.4); A.place(buf, A.sfx_coin(), T_INTRO + 0.2, 0.35)
+    A.place(buf, A.sfx_coin(), T_INTRO + 0.2, 0.35)
     for k in range(len(cards)):
         tk = t_cards0 + k * T_CARD
         A.place(buf, A.sfx_whoosh(0.35), tk, 0.4); A.place(buf, A.sfx_coin(), tk + 0.45, 0.3)

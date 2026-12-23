@@ -165,6 +165,47 @@ def short_thumb(g, sc, no, out_path, low=False, verdict=None):
     im.convert("RGB").save(out_path, quality=92)
 
 
+# ---------- opening hook: full-screen game art + big text that is already there on frame 0 ----------
+class Hook:
+    """Viewers decide to swipe in the first instant, so the very first frame must carry the whole message.
+    arts: PIL images (1 = full-bleed portrait art, 2-3 = stacked rows, 4 = 2x2 grid).
+    lines: [(text, max_size, color, center_y)], drawn with a thick outline and shrunk to fit."""
+
+    def __init__(self, arts, lines, W=1080, H=1920):
+        arts = [a for a in arts if a is not None][:4]
+        base = Image.new("RGB", (W, H), (30, 24, 48))
+        n = len(arts)
+        if n == 1:
+            base.paste(cover(arts[0], W, H, top=0.3), (0, 0))
+        elif n in (2, 3):
+            h = H // n
+            for i, a in enumerate(arts):
+                base.paste(cover(a, W, h, top=0.3), (0, i * h))
+        elif n == 4:
+            for i, a in enumerate(arts):
+                base.paste(cover(a, W // 2, H // 2, top=0.2), ((i % 2) * (W // 2), (i // 2) * (H // 2)))
+        shade = Image.new("L", (1, H), 60)
+        for y in range(H):
+            near = min((abs(y - cy) for _, _, _, cy in lines), default=H)
+            shade.putpixel((0, y), int(60 + 110 * max(0.0, 1 - near / 260)))
+        base.paste(Image.new("RGB", (W, H), (8, 6, 14)), (0, 0), shade.resize((W, H)))
+        self.base, self.W, self.H = base, W, H
+        self.text = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(self.text)
+        for t, size, col, cy in lines:
+            while size > 40 and d.textlength(t, font=f(size)) > W - 90:
+                size -= 4
+            d.text((W / 2, cy), t, font=f(size), fill=col, anchor="mm", stroke_width=max(6, size // 11), stroke_fill=BLACK)
+
+    def frame(self, t, dur):
+        """RGBA frame at t: slow zoom on the art, text fixed and fully visible from t=0."""
+        z = 1 + 0.10 * min(1.0, t / max(0.1, dur))
+        w, h = int(self.W / z), int(self.H / z)
+        x, y = (self.W - w) // 2, (self.H - h) // 2
+        im = self.base.crop((x, y, x + w, y + h)).resize((self.W, self.H), Image.BILINEAR).convert("RGBA")
+        im.alpha_composite(self.text)
+        return im
+
+
 # ---------- narrator subtitle (speaker tag + caption box) ----------
 NARRATOR = "팬찌"  # channel mascot: pixel pantry jar (팬트리 + 찌)
 JAR = [  # tiny pixel pantry-jar mascot: K outline, L lid, B body, E eye, P blush, W shine

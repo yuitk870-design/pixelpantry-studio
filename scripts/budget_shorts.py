@@ -1,5 +1,5 @@
 """'만 원 장바구니' Short for 픽셀팬트리 | 스팀 특가·추천 (Pixel Pantry).
-Mon/Wed/Fri (KST): with a fixed budget (₩5,000 / ₩10,000 / ₩20,000, rotating), fill a cart with the best-reviewed
+Mon/Wed/Fri (KST), or every day during a big Steam sale: with a fixed budget (₩5,000 / ₩10,000 / ₩20,000, rotating), fill a cart with the best-reviewed
 Steam games on sale. Deliberately a different look from the card-style shorts: gameplay trailer in the middle,
 retro game-shop wallet HUD, big centred captions, pop-in stickers and a cart shelf that fills up.
 Writes docs/budget/<date>.mp4, <date>_thumb.jpg, latest.json, latest_title.txt, latest_caption.txt, history.json.
@@ -152,18 +152,18 @@ def render(games, arts, budget, today, out_mp4):
     sd = DS.sale_day(today)
     sb = SAY_BUDGET.get(budget, f"{budget:,}원")
     total = sum(g["price"] for g in games); left = budget - total
-    txt_intro = f"{sb}으로 스팀 게임 몇 개 살 수 있을까?"
+    txt_intro = f"{sb}으로 게임 몇 개 살까?"
     txt_items = [f"{tts.short_name(g['name'])}, {int(round(g['price'])):,}원!" for g in games]
     txt_outs = [f"총 {len(games)}개, {int(round(total)):,}원!", "여러분이라면 뭘 담을래요?", "댓글로 알려주세요!"]
     v_intro, d_intro = tts.say(txt_intro, rate="+18%")
     v_items = [tts.say(t, rate="+20%") for t in txt_items]
     v_outs = [tts.say(t, rate="+18%") for t in txt_outs]
     d_out = sum(d for _, d in v_outs) + 0.15 * len(v_outs)
-    T_IN = max(2.2, d_intro + 0.4)
+    T_IN = max(1.6, d_intro + 0.2)
     T_IT = max(2.4, max(d for _, d in v_items) + 0.4)
     T_OUT = max(4.0, d_out + 0.9)
     dur = T_IN + T_IT * len(games) + T_OUT
-    cues = [(0.25, 0.25 + d_intro, txt_intro)] if v_intro is not None else []
+    cues = []
     for k, ((v, d), tx) in enumerate(zip(v_items, txt_items)):
         if v is not None:
             cues.append((T_IN + k * T_IT + 0.15, T_IN + k * T_IT + 0.15 + d, tx))
@@ -186,6 +186,8 @@ def render(games, arts, budget, today, out_mp4):
     prices = [sticker(f"{won(g['price'])}  -{g['off']}%", g11(64), YEL, NAVY, rot=-5) for g in games]
     rating = [sticker(f"평가 {g['rating']}%", f(40), GREEN, WHITE, rot=4, pad=(26, 10)) if g.get("rating") else None for g in games]
     cart = cart_icon(); cn = coin()
+    hook = PB.Hook([PB.tall_art(g["app"]) or a for g, a in zip(games, arts)] if len(games) == 4 else arts,
+                   [(won(budget) + "으로", 210, YEL, 800), ("게임 몇 개 살까?", 150, WHITE, 1000)])
     collage = Image.new("RGB", (W, 640), (20, 18, 30))
     for i, a in enumerate(arts[:4]):
         cw = W // 2 if len(arts) > 1 else W
@@ -209,6 +211,8 @@ def render(games, arts, budget, today, out_mp4):
 
     def frame(i):
         t = i / FPS
+        if t < T_IN:
+            return hook.frame(t, T_IN).convert("RGB")
         k = min(len(games) - 1, int(max(0, t - T_IN) // T_IT)) if t >= T_IN else -1
         # background: gameplay band
         if 0 <= k and t < t_o:
@@ -240,12 +244,6 @@ def render(games, arts, budget, today, out_mp4):
         d.rounded_rectangle([130, 395, W - 130, 435], 12, fill=(60, 52, 90))
         if frac > 0:
             d.rounded_rectangle([130, 395, 130 + int((W - 260) * frac), 435], 12, fill=GREEN if frac > 0.3 else PINK)
-        # intro hook
-        if t < T_IN:
-            a = ease(t / 0.15) * (1 - ease((t - T_IN + 0.25) / 0.25))
-            outlined(img, (W // 2, 760), won(budget) + "으로", g11(150), YEL, 12, a=a)
-            outlined(img, (W // 2, 930), "스팀 게임 몇 개 살까?", f(84), WHITE, 10, a=ease((t - 0.2) / 0.2) * a)
-            outlined(img, (W // 2, 1060), "지금 할인 중인 평가 좋은 게임만!", f(46), (190, 210, 255), 7, a=ease((t - 0.4) / 0.25) * a)
         # item stickers
         if 0 <= k and t < t_o:
             lt = t - T_IN - k * T_IT
@@ -268,7 +266,7 @@ def render(games, arts, budget, today, out_mp4):
             b = ease((lt - 0.8) / 0.4)
             if b > 0:
                 layer = Image.new("RGBA", (W, H), (0, 0, 0, 0)); ld = ImageDraw.Draw(layer); fu = f(54)
-                btn = "구독하고 월·수·금 장바구니 보기"
+                btn = "구독하고 매일 장바구니 보기" if sd else "구독하고 월·수·금 장바구니 보기"
                 tw = ld.textlength(btn, font=fu); x0 = (W - tw) / 2 - 50
                 ld.rounded_rectangle([x0, 1110, x0 + tw + 100, 1220], 55, fill=PINK + (int(255 * b),), outline=BLACK + (int(255 * b),), width=5)
                 ld.text(((W - tw) / 2, 1165), btn, font=fu, fill=WHITE + (int(255 * b),), anchor="lm")
@@ -314,7 +312,7 @@ def render(games, arts, budget, today, out_mp4):
     if v_intro is not None or any(v is not None for v, _ in v_items + v_outs):
         buf *= 0.42
         if v_intro is not None:
-            A.place(buf, v_intro, 0.25, 1.0)
+            A.place(buf, v_intro, 0.05, 1.0)
         for k, (v, _) in enumerate(v_items):
             if v is not None:
                 A.place(buf, v, T_IN + k * T_IT + 0.15, 1.0)
@@ -363,7 +361,7 @@ def texts(games, budget, today):
         lines.append(f"{i}. {g['name']} — {won(g['price'])} (-{g['off']}%){extra}")
     lines += ["", f"합계 {won(total)} · 남은 돈 {won(budget - total)}", "",
               f"💬 여러분이라면 {won(budget)}으로 뭘 담을래요? 댓글로 알려주세요!",
-              "매주 월·수·금 장바구니 챌린지, 매일 밤 9시 오늘의 스팀 특가를 올려요. 구독해 두면 좋은 세일을 놓치지 않아요 🔔", "",
+              ("세일 끝날 때까지 매일" if sd else "매주 월·수·금") + " 장바구니 챌린지, 매일 밤 9시 오늘의 스팀 특가를 올려요. 구독해 두면 좋은 세일을 놓치지 않아요 🔔", "",
               "가격은 스팀 한국 스토어 기준이며 바뀔 수 있어요.", "",
               "#Shorts #스팀할인 #스팀세일 #게임추천 #만원게임 #스팀게임추천"]
     return title, "\n".join(lines)
@@ -374,7 +372,7 @@ def main():
     today = dt.datetime.now(KST).date()
     if len(sys.argv) > 1:
         today = dt.date.fromisoformat(sys.argv[1])  # testing
-    made = today.weekday() in RUN_DAYS or os.environ.get("FORCE_RUN") == "1"
+    made = bool(DS.sale_day(today)) or today.weekday() in RUN_DAYS or os.environ.get("FORCE_RUN") == "1"
     gho = os.environ.get("GITHUB_OUTPUT")
     if gho:
         with open(gho, "a") as fh:

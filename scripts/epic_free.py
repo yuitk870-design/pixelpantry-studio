@@ -168,7 +168,7 @@ def render(cur, arts, infos, nxt_names, deadline, out_mp4):
     bg = WS.build_bg()
     cards = [make_card(g, a, i) for g, a, i in zip(cur, arts, infos)]
     sents = narration(cur, infos, nxt_names, deadline)
-    parts, cues, t = [], [], 0.3
+    parts, cues, t = [], [], 0.05
     for s in sents:
         sig, d = tts.say(s, rate="+15%")
         if sig is not None:
@@ -178,6 +178,10 @@ def render(cur, arts, infos, nxt_names, deadline, out_mp4):
     toast_cue = next((c for c in cues if c[2].startswith("팬트리 스코어")), None)
     toast = PB.achievement(scored[0][1]["grade"], scored[0][1]["total"]) if scored and toast_cue else None
     T_HOOK = 1.6
+    talls = [load_img(g["imgs"].get("OfferImageTall") or g["imgs"].get("Thumbnail") or next(iter(g["imgs"].values()))) for g in cur[:1]]
+    names = cur[0]["title"] + (f" 외 {len(cur) - 1}개" if len(cur) > 1 else "")
+    hook = PB.Hook(talls if len(cur) == 1 else arts, [("지금 공짜!", 210, YEL, 330), ("에픽 무료 게임", 110, WHITE, 510),
+                                                      (names, 100, WHITE, 1300), ("받으면 평생 내 거!", 90, GREEN, 1430)])
     T_CARDS = max(3.2 * len(cards), (t - T_HOOK) * 0.75)
     T_CARD = T_CARDS / len(cards)
     dur = max(T_HOOK + T_CARDS + 2.6, t + 0.8)
@@ -187,11 +191,8 @@ def render(cur, arts, infos, nxt_names, deadline, out_mp4):
     def frame(i):
         tt = i / FPS
         img = bg.copy().convert("RGBA")
-        if tt < T_HOOK + 0.2:
-            a = ease(tt / 0.15) * (1 - (ease((tt - T_HOOK + 0.2) / 0.3) if tt > T_HOOK - 0.2 else 0))
-            text_c(img, 640, "이번 주", f(90, True), WHITE, a)
-            text_c(img, 770, "에픽 무료 게임", f(130, True), YEL, ease((tt - 0.15) / 0.2) * a)
-            text_c(img, 960, "받으면 평생 내 거!", f(60, True), GREEN, ease((tt - 0.4) / 0.2) * a)
+        if tt < T_HOOK:
+            img = hook.frame(tt, T_HOOK)
         elif tt < t_out + 0.3:
             k = min(len(cards) - 1, int((tt - T_HOOK) // T_CARD)); lt = tt - T_HOOK - k * T_CARD
             p = ease(lt / 0.45)

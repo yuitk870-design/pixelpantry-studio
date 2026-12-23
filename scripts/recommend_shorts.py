@@ -1,5 +1,5 @@
 """'Recommended games' Short for 픽셀팬트리 | 스팀 특가·추천 (Pixel Pantry).
-Runs daily on GitHub Actions but only makes a video on Tue/Thu/Sat (KST), or every day during a big Steam sale. Picks 3 well-reviewed Steam games that are on sale
+Runs daily on GitHub Actions but only makes a video on Tue/Thu/Sat (KST). Picks 3 well-reviewed Steam games that are on sale
 from site/game/data.json, using a theme that rotates every week, re-checks live Korean prices, renders a
 1080x1920 video with original chiptune audio and writes docs/recommend/<date>.mp4 + latest.json + title/caption.
 """
@@ -44,7 +44,7 @@ RUN_DAYS = (1, 3, 5)  # Tue, Thu, Sat (KST)
 
 
 def should_make(today):
-    return bool(DS.sale_day(today)) or today.weekday() in RUN_DAYS
+    return today.weekday() in RUN_DAYS
 
 
 def theme_order(history):
@@ -132,26 +132,26 @@ def render(games, arts, theme, today, out_mp4, out_cover):
     import pantry_badges as PB
     sd = DS.sale_day(today)
     head = f"{sd[0]} {sd[1]}일차 추천" if sd else "오늘의 추천 게임"
-    sched = "세일 끝날 때까지 매일 추천" if sd else "매주 화·목·토 추천 게임"
+    sched = "매주 화·목·토 추천 게임"
     low_p = min(g["price"] for g in games)
-    txt_intro = f"{head}, {theme['title'].replace('·', ', ')}!"
+    txt_intro = f"{theme['title'].replace('·', ', ')} 추천 세 개!"
     txt_cards = [f"{i + 1}번, {tts.short_name(g['name'])}! 지금 {g['off']}% 할인!" for i, g in enumerate(games)]
     txt_out = ("셋 중에 하나만 산다면? 댓글로 번호 남겨주세요! " +
-               ("세일 끝날 때까지 매일 추천해요!" if sd else "화, 목, 토 추천 게임, 구독하고 받아보세요!"))
+               "화, 목, 토 추천 게임, 구독하고 받아보세요!")
     v_intro, d_intro = tts.say(txt_intro)
     v_cards = [tts.say(tx, rate="+22%") for tx in txt_cards]
     v_out, d_out = tts.say(txt_out, rate="+20%")
     voiced = any(v is not None for v, _ in v_cards)
-    T_INTRO, T_CARD, T_OUT = 2.4, 3.0, 2.8
+    T_INTRO, T_CARD, T_OUT = 1.6, 3.0, 2.8
     if voiced:
-        T_INTRO = max(T_INTRO, d_intro + 0.5)
+        T_INTRO = max(T_INTRO, d_intro + 0.2)
         T_CARD = max(T_CARD, max(dd for _, dd in v_cards) + 0.35)
         T_OUT = max(T_OUT, d_out + 0.7)
     dur = T_INTRO + T_CARD * len(cards) + T_OUT
     n = int(dur * FPS)
     cues = []
     if v_intro is not None:
-        cues.append((0.3, 0.3 + d_intro + 0.1, txt_intro))
+        cues.append((0.05, 0.05 + d_intro + 0.1, txt_intro))
     for k, ((v, dd), tx) in enumerate(zip(v_cards, txt_cards)):
         if v is not None:
             cues.append((T_INTRO + k * T_CARD + 0.2, T_INTRO + k * T_CARD + 0.2 + dd + 0.25, tx))
@@ -159,6 +159,8 @@ def render(games, arts, theme, today, out_mp4, out_cover):
         to0 = T_INTRO + T_CARD * len(cards) + 0.3
         cues.append((to0, to0 + d_out + 0.3, txt_out))
     caps = PB.Captions(cues)
+    hook = PB.Hook(arts, [(theme["title"], 170, YEL, 800), ("추천 TOP 3", 150, WHITE, 990), (f"최저 {won(low_p)}부터", 100, WHITE, 1150),
+                          (head.replace(" 추천", "").replace("오늘의 게임", "지금 할인 중"), 72, WHITE, 1390)])
     cover = bg.copy().convert("RGBA"); cover.alpha_composite(cards[0], (60, 500))
     text_c(cover, 200, head, f(84, True), WHITE); text_c(cover, 310, theme["title"], f(70, True), YEL)
     cover.convert("RGB").save(out_cover, quality=92)
@@ -166,13 +168,8 @@ def render(games, arts, theme, today, out_mp4, out_cover):
     def frame(i):
         t = i / FPS
         img = bg.copy().convert("RGBA")
-        if t < T_INTRO + 0.2:
-            a = ease(t / 0.2) * (1 - (ease((t - T_INTRO + 0.2) / 0.35) if t > T_INTRO - 0.2 else 0))
-            ft = WS.fit_text(theme["title"], 120, W - 100)
-            text_c(img, 640, ft[1], ft[0], YEL, ease(t / 0.15) * a)
-            text_c(img, 800, head, f(80, True), WHITE, ease((t - 0.15) / 0.25) * a)
-            text_c(img, 960, theme["sub"], f(48), GRAY, ease((t - 0.4) / 0.3) * a)
-            text_c(img, 1070, f"최저 {won(low_p)}부터 · 전부 할인 중", f(48, True), (150, 170, 230), ease((t - 0.5) / 0.3) * a)
+        if t < T_INTRO:
+            img = hook.frame(t, T_INTRO)
         t0 = T_INTRO
         if t0 <= t < t0 + T_CARD * len(cards) + 0.4:
             k = min(len(cards) - 1, int((t - t0) // T_CARD)); lt = t - t0 - k * T_CARD
@@ -213,7 +210,7 @@ def render(games, arts, theme, today, out_mp4, out_cover):
                 img.alpha_composite(layer)
                 text_c(img, 1340, "스팀 평가와 할인 정보를 바탕으로 골랐어요", f(42), GRAY, b)
                 text_c(img, 1500, "픽셀팬트리 · @pixelpantryhq", f(46, True), WHITE, b)
-        caps.draw(img, t, 425)
+        caps.draw(img, t, 425, not_before=T_INTRO)
         return img.convert("RGB")
 
     silent = out_mp4 + ".silent.mp4"
@@ -233,7 +230,7 @@ def render(games, arts, theme, today, out_mp4, out_cover):
     if voiced:
         buf *= 0.45
         if v_intro is not None:
-            A.place(buf, v_intro, 0.3, 1.0)
+            A.place(buf, v_intro, 0.05, 1.0)
         for k, (v, _) in enumerate(v_cards):
             if v is not None:
                 A.place(buf, v, T_INTRO + k * T_CARD + 0.2, 1.0)
@@ -258,7 +255,7 @@ def texts(games, theme, today):
         lines.append(f"{i}. {g['name']} — {won(g['price'])} (-{g['off']}%) · {why(g)}")
     lines += ["", "💬 셋 중에 하나만 산다면? 댓글로 번호를 남겨주세요!", "",
               "스팀 평가와 리뷰 수, 할인 정보를 바탕으로 고른 목록이에요.",
-              ("세일 기간엔 매일 추천 게임, " if sd else "매주 화·목·토 추천 게임, ") +
+              "매주 화·목·토 추천 게임, " +
               "매일 밤 9시 오늘의 스팀 특가를 올려요. 구독해 두면 좋은 세일을 놓치지 않아요 🔔", "",
               "가격은 스팀 한국 스토어 기준이며 바뀔 수 있어요.", "",
               "#Shorts #스팀게임추천 #스팀할인 #스팀세일 #게임추천 #스팀특가"]

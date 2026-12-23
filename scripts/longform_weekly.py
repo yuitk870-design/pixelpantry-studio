@@ -62,8 +62,21 @@ def live_price(app):
         return None
 
 
-def pick(n=10):
-    games = json.load(open(DATA, encoding="utf-8"))
+def recent_apps(today, weeks=2):
+    """Games shown in the last weekly videos: leave them out so every week has a new line-up and a new #1."""
+    past = []
+    for fn in sorted(os.listdir(OUTDIR), reverse=True):
+        if fn[:2] == "20" and fn.endswith(".json") and fn[:10] < today.isoformat():
+            d = json.load(open(os.path.join(OUTDIR, fn), encoding="utf-8"))
+            if d.get("kind") == "weekly":
+                past.append({t["app"] for t in d.get("top", [])})
+        if len(past) >= weeks:
+            break
+    return set().union(*past) if past else set()
+
+
+def pick(n=10, skip=()):
+    games = [g for g in json.load(open(DATA, encoding="utf-8")) if g["app"] not in skip]
     pool = [g for g in games if g.get("off", 0) >= 30 and (g.get("rating") or 0) >= 70 and g.get("reviews", 0) >= 1000]
     pool.sort(key=lambda g: g["off"] * 2 + (g.get("rating") or 0) + min(g.get("reviews", 0), 200000) / 10000, reverse=True)
     scored = []
@@ -431,7 +444,10 @@ def main():
     want = a.n or (15 if a.kind == "winter" else 10)
     os.makedirs(OUTDIR, exist_ok=True)
     today = dt.datetime.now(KST).date(); ds = today.isoformat(); week = week_label(today)
-    top = pick(want)
+    skip = recent_apps(today) if a.kind == "weekly" else set()
+    top = pick(want, skip)
+    if len(top) < want and skip:  # not enough fresh games this week: allow repeats again
+        top = pick(want)
     if len(top) < 5:
         print("not enough games", len(top)); sys.exit(1)
     n = len(top)

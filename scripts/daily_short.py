@@ -275,6 +275,30 @@ def make_card(g, art):
     return card
 
 
+def card_motion(g, art, card):
+    """Card frames with the official trailer playing where the key art is (15 fps), or None if there is no usable clip."""
+    fr = trailer_frames(g["app"], 4.0, 15)
+    if not fr:
+        return None
+    band = [x.crop((0, 616, W, 1224)) for x in fr]
+    lum = [np.asarray(x.resize((32, 18)).convert("L")).mean() for x in band]
+    if np.mean(lum) < 35 or np.mean(np.array(lum) < 18) > 0.25:  # black / fading clip: the key art looks better
+        return None
+    # the art area = pixels that change between a black and a white key art (keeps badges and rounded corners)
+    lo = make_card(g, Image.new("RGB", art.size, (0, 0, 0))).convert("RGB")
+    hi = make_card(g, Image.new("RGB", art.size, (255, 255, 255))).convert("RGB")
+    diff = np.asarray(hi).astype(int) - np.asarray(lo).astype(int)
+    mask = Image.fromarray(np.clip(diff.min(axis=2), 0, 255).astype("uint8"))
+    box = mask.getbbox()
+    if not box:
+        return None
+    out = []
+    for x in band:
+        v = Image.new("RGB", card.size); v.paste(PB.cover(x, box[2] - box[0], box[3] - box[1], top=0.5), box[:2])
+        c = card.copy(); c.paste(v, (0, 0), mask); c.putalpha(card.getchannel("A")); out.append(c)
+    return out + out[-2:0:-1]  # back and forth, so the loop has no jump
+
+
 def stamp(text, color):
     fnt = f(78, True)
     tmp = Image.new("RGBA", (700, 200), (0, 0, 0, 0)); td = ImageDraw.Draw(tmp)
@@ -288,20 +312,22 @@ def render(g, art, today, out_mp4, out_cover, no=None, sc=None):
     bg = WS.build_bg()
     import tts
     sents = [x.strip() for x in __import__("re").split(r"(?<=[.!?])\s+", narration_text(g)) if x.strip()]
-    vparts, cues, tv = [], [], 0.3
+    vparts, cues, tv = [], [], 0.05
     for snt in sents:
         sig, d_ = tts.say(snt, rate="+15%")
         if sig is not None:
             vparts.append((sig, tv)); cues.append((tv, tv + d_ + 0.08, snt)); tv += d_ + 0.1
-    vdur = (tv - 0.3) if vparts else None
+    vdur = (tv - 0.05) if vparts else None
     caps = PB.Captions(cues)
-    clip = trailer_frames(g["app"], 1.8, FPS)
     card = make_card(g, art)
+    motion = card_motion(g, art, card)
     low = is_low(g)
     _, _, big, small = hook_variant(g, no)
     sd = sale_day(today)
     hook1 = f"{sd[0]} {sd[1]}일차 특가" if sd else "오늘의 스팀 특가"
     tag = f"픽셀팬트리 · 오늘의 특가 #{no}" if no else "픽셀팬트리 · 오늘의 특가"
+    hook = PB.Hook([PB.tall_art(g["app"]) or art],
+                   [(big, 150, WHITE, 300), (small, 120, YEL, 470), (g["name"], 92, WHITE, 1270), (won(g["price"]), 190, YEL, 1420)])
     hook2 = "역대 최저가" if low else "지금 살까? 기다릴까?"
     st = stamp("역대 최저가!", PINK) if low else stamp(f"-{g['off']}% 할인 중", BLUE)
     vl = verdict_lines(g)
@@ -309,7 +335,7 @@ def render(g, art, today, out_mp4, out_cover, no=None, sc=None):
     toast = PB.achievement(sc["grade"], sc["total"]) if sc else None
     T_HOOK, T_CARD, T_VERD, T_OUT = 1.7, 5.6, 2.4, 3.0
     if vdur:
-        T_OUT = max(T_OUT, vdur + 0.3 + 0.8 - (T_HOOK + T_CARD + T_VERD))
+        T_OUT = max(T_OUT, vdur + 0.05 + 0.8 - (T_HOOK + T_CARD + T_VERD))
     dur = T_HOOK + T_CARD + T_VERD + T_OUT
     n = int(dur * FPS)
     cover = bg.copy().convert("RGBA"); cover.alpha_composite(card, (60, 520))
@@ -321,26 +347,9 @@ def render(g, art, today, out_mp4, out_cover, no=None, sc=None):
         t = i / FPS
         img = bg.copy().convert("RGBA")
         t1 = T_HOOK; t2 = t1 + T_CARD; t3 = t2 + T_VERD
-        if t < t1 + 0.2 and clip:
-            fi = min(len(clip) - 1, i)
-            a = 1 - (ease((t - t1 + 0.2) / 0.35) if t > t1 - 0.2 else 0)
-            fr = clip[fi].convert("RGBA")
-            if a < 1:
-                fr = Image.blend(img, fr, max(0.0, a))
-            img = fr
-            fb = WS.fit_text(big, 112, W - 100); fs = WS.fit_text(small, 80, W - 120)
-            text_c(img, 210, fb[1], fb[0], WHITE, ease(t / 0.12) * a)
-            text_c(img, 360, fs[1], fs[0], YEL, ease((t - 0.2) / 0.2) * a)
-            ln = WS.fit_text(g["name"], 84, W - 120)
-            text_c(img, 1420, ln[1], ln[0], WHITE, ease((t - 0.3) / 0.25) * a)
-            text_c(img, 1560, f"-{g['off']}%  {won(g['price'])}", f(96, True), YEL, ease((t - 0.45) / 0.25) * a)
-            text_c(img, 1730, tag, f(40, True), (170, 185, 235), a)
-        elif t < t1 + 0.2:
-            a = ease(t / 0.2) * (1 - (ease((t - t1 + 0.2) / 0.35) if t > t1 - 0.2 else 0))
-            fb = WS.fit_text(big, 112, W - 100); fs = WS.fit_text(small, 92, W - 120)
-            text_c(img, 720, fb[1], fb[0], WHITE, a)
-            text_c(img, 880, fs[1], fs[0], YEL, ease((t - 0.35) / 0.3) * a)
-            text_c(img, 1060, tag, f(44, True), (150, 170, 230), a)
+        if t < t1 + 0.15:
+            a = 1 - ease((t - t1) / 0.15) if t > t1 else 1
+            img = hook.frame(t, T_HOOK) if a >= 1 else Image.blend(img, hook.frame(t, T_HOOK), max(0.0, a))
         if t1 <= t < t3 + 0.2:
             hk = 1 - ease((t - t2 - 0.05) / 0.25) if (toast is not None and t >= t2) else 1
             capt_on = bool(caps.items) and caps.first - 0.2 <= t
@@ -349,9 +358,10 @@ def render(g, art, today, out_mp4, out_cover, no=None, sc=None):
                 text_c(img, 260, hook2, f(50, True), YEL, hk)
             p = ease((t - t1) / 0.45)
             fade = 1 - ease((t - t3 + 0.1) / 0.3) if t > t3 - 0.1 else 1
-            c = card if fade >= 1 else card.copy()
+            cur = motion[int((t - t1) * 15) % len(motion)] if motion else card
+            c = cur if fade >= 1 else cur.copy()
             if fade < 1:
-                c.putalpha(Image.eval(card.getchannel("A"), lambda v: int(v * fade)))
+                c.putalpha(Image.eval(cur.getchannel("A"), lambda v: int(v * fade)))
             img.alpha_composite(c, (int(60 + (1 - p) * W), 420))
             if t >= t1 + 1.2 and fade > 0:
                 sp = ease((t - t1 - 1.2) / 0.25); s = 1.6 - 0.6 * sp
@@ -439,7 +449,7 @@ def texts(g, today, no=None, sc=None):
         title = title[:88] + "…"
     title += " #Shorts"
     lines = [f"오늘의 스팀 특가 #{no}: {name}" if no else f"오늘의 스팀 특가: {name}",
-             f"🎄 스팀 {sd[0]} {sd[1]}일차 — 세일 기간엔 매일 추천 게임도 올라와요!" if sd else "", "",
+             f"🎄 스팀 {sd[0]} {sd[1]}일차 — 세일 기간엔 매일 장바구니 챌린지도 올라와요!" if sd else "", "",
              f"💰 지금 {won(g['price'])} (정가 {won(g['regular'])}, -{g['off']}%)"]
     if g.get("low_krw"):
         lines.append(f"📉 역대 최저가 약 {won(g['low_krw'])}" + (" → 지금이 최저가 수준!" if low else ""))
