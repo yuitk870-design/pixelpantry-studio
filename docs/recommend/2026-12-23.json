@@ -1,0 +1,39 @@
+{
+ "date": "2026-12-23",
+ "video": "recommend/2026-12-23.mp4",
+ "video_url": "https://yuitk870-design.github.io/pixelpantry-studio/recommend/2026-12-23.mp4",
+ "cover": "recommend/2026-12-23.jpg",
+ "duration": 22.0,
+ "theme": "빠져드는 RPG·어드벤처",
+ "title": "[스팀 겨울 세일 6일차] 빠져드는 RPG·어드벤처 추천 3 — Before Your Eyes, Detroit: Become Human #Shorts",
+ "caption": "스팀 겨울 세일 6일차 추천 · 빠져드는 RPG·어드벤처 🎮\n스토리와 모험이 좋은 게임\n\n1. Before Your Eyes — ₩1,100 (-90%) · 스팀 평가 98% · 리뷰 16,284개 · 한국어 지원\n2. Detroit: Become Human — ₩4,550 (-90%) · 스팀 평가 95% · 리뷰 61,907개 · 한국어 지원\n3. 서브노티카 — ₩8,420 (-75%) · 스팀 평가 96% · 리뷰 190,074개 · 한국어 지원\n\n💬 셋 중에 하나만 산다면? 댓글로 번호를 남겨주세요!\n\n스팀 평가와 리뷰 수, 할인 정보를 바탕으로 고른 목록이에요.\n세일 기간엔 매일 추천 게임, 매일 밤 9시 오늘의 스팀 특가를 올려요. 구독해 두면 좋은 세일을 놓치지 않아요 🔔\n\n가격은 스팀 한국 스토어 기준이며 바뀔 수 있어요.\n\n#Shorts #스팀게임추천 #스팀할인 #스팀세일 #게임추천 #스팀특가",
+ "games": [
+  {
+   "app": 1082430,
+   "name": "Before Your Eyes",
+   "price": 1100.0,
+   "regular": 11000.0,
+   "off": 90,
+   "rating": 98,
+   "reviews": 16284
+  },
+  {
+   "app": 1222140,
+   "name": "Detroit: Become Human",
+   "price": 4550.0,
+   "regular": 45500.0,
+   "off": 90,
+   "rating": 95,
+   "reviews": 61907
+  },
+  {
+   "app": 264710,
+   "name": "서브노티카",
+   "price": 8420.0,
+   "regular": 33700.0,
+   "off": 75,
+   "rating": 96,
+   "reviews": 190074
+  }
+ ]
+}
