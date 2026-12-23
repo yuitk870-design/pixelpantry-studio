@@ -1,10 +1,10 @@
 {
- "date": "2026-12-20",
- "kind": "weekly",
- "week": "12월 3주차",
- "title": "이번 주 스팀 세일 TOP 10 — Dying Light 90% 외 | 팬트리 스코어 (12월 3주차)",
- "duration": 304.3,
- "thumb": "longform/2026-12-20_thumb.jpg",
+ "date": "2026-12-23",
+ "kind": "winter",
+ "week": "2026",
+ "title": "스팀 겨울 세일 꼭 살 게임 TOP 15 — Dying Light 90% 외 | 팬트리 스코어 (2026)",
+ "duration": 436.8,
+ "thumb": "longform/2026-12-23_thumb.jpg",
  "top": [
   {
    "app": 239140,
@@ -52,6 +52,21 @@
    ]
   },
   {
+   "app": 990080,
+   "name": "호그와트 레거시",
+   "price": 7980.0,
+   "off": 90,
+   "total": 92,
+   "grade": "S",
+   "s": [
+    18,
+    17,
+    20,
+    17,
+    20
+   ]
+  },
+  {
    "app": 218620,
    "name": "PAYDAY 2",
    "price": 1070.0,
@@ -62,21 +77,6 @@
     20,
     15,
     20,
-    17,
-    20
-   ]
-  },
-  {
-   "app": 990080,
-   "name": "호그와트 레거시",
-   "price": 7980.0,
-   "off": 90,
-   "total": 91,
-   "grade": "S",
-   "s": [
-    20,
-    17,
-    17,
     17,
     20
    ]
@@ -112,21 +112,6 @@
    ]
   },
   {
-   "app": 433340,
-   "name": "Slime Rancher",
-   "price": 2150.0,
-   "off": 90,
-   "total": 90,
-   "grade": "S",
-   "s": [
-    20,
-    20,
-    20,
-    13,
-    17
-   ]
-  },
-  {
    "app": 361420,
    "name": "ASTRONEER",
    "price": 3200.0,
@@ -153,6 +138,96 @@
     20,
     20,
     17,
+    17
+   ]
+  },
+  {
+   "app": 391220,
+   "name": "Rise of the Tomb Raider™",
+   "price": 3300.0,
+   "off": 90,
+   "total": 90,
+   "grade": "S",
+   "s": [
+    20,
+    17,
+    20,
+    16,
+    17
+   ]
+  },
+  {
+   "app": 289070,
+   "name": "Sid Meier’s Civilization® VI",
+   "price": 6500.0,
+   "off": 90,
+   "total": 89,
+   "grade": "A",
+   "s": [
+    18,
+    15,
+    20,
+    16,
+    20
+   ]
+  },
+  {
+   "app": 613100,
+   "name": "하우스 플리퍼",
+   "price": 2350.0,
+   "off": 90,
+   "total": 88,
+   "grade": "A",
+   "s": [
+    20,
+    17,
+    17,
+    17,
+    17
+   ]
+  },
+  {
+   "app": 433340,
+   "name": "Slime Rancher",
+   "price": 2150.0,
+   "off": 90,
+   "total": 87,
+   "grade": "A",
+   "s": [
+    20,
+    20,
+    17,
+    13,
+    17
+   ]
+  },
+  {
+   "app": 49520,
+   "name": "Borderlands 2",
+   "price": 2100.0,
+   "off": 90,
+   "total": 87,
+   "grade": "A",
+   "s": [
+    20,
+    17,
+    20,
+    13,
+    17
+   ]
+  },
+  {
+   "app": 219990,
+   "name": "Grim Dawn",
+   "price": 2650.0,
+   "off": 90,
+   "total": 87,
+   "grade": "A",
+   "s": [
+    20,
+    17,
+    20,
+    13,
     17
    ]
   }
