@@ -1,36 +1,36 @@
 {
- "date": "2026-12-23",
- "budget": 20000,
- "duration": 24.9,
- "title": "[스팀 겨울 세일 6일차] ₩20,000으로 스팀 게임 4개 산다면? — Left 4 Dead 2, Portal 외 #Shorts",
+ "date": "2026-12-24",
+ "budget": 10000,
+ "duration": 20.0,
+ "title": "[스팀 겨울 세일 7일차] ₩10,000으로 스팀 게임 4개 산다면? — Half-Life 2, Half-Life 외 #Shorts",
  "games": [
   {
-   "app": 550,
-   "name": "Left 4 Dead 2",
+   "app": 220,
+   "name": "Half-Life 2",
    "price": 2200.0,
    "off": 80,
    "rating": 97
   },
   {
-   "app": 400,
-   "name": "Portal",
+   "app": 70,
+   "name": "Half-Life",
    "price": 2200.0,
    "off": 80,
-   "rating": 98
+   "rating": 96
   },
   {
-   "app": 508440,
-   "name": "Totally Accurate Battle Simulator",
-   "price": 7310.0,
-   "off": 66,
-   "rating": 98
+   "app": 240,
+   "name": "Counter-Strike: Source",
+   "price": 2200.0,
+   "off": 80,
+   "rating": 96
   },
   {
-   "app": 774801,
-   "name": "Crab Champions",
-   "price": 8250.0,
-   "off": 25,
-   "rating": 98
+   "app": 311690,
+   "name": "Enter the Gungeon",
+   "price": 3300.0,
+   "off": 80,
+   "rating": 95
   }
  ]
 }
