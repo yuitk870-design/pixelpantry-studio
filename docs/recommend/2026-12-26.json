@@ -1,0 +1,39 @@
+{
+ "date": "2026-12-26",
+ "video": "recommend/2026-12-26.mp4",
+ "video_url": "https://yuitk870-design.github.io/pixelpantry-studio/recommend/2026-12-26.mp4",
+ "cover": "recommend/2026-12-26.jpg",
+ "duration": 25.7,
+ "theme": "만원 이하 꿀게임",
+ "title": "[스팀 겨울 세일 9일차] 만원 이하 꿀게임 추천 3 — Sid Meier's Civilization® V, Titanfall® 2 #Shorts",
+ "caption": "스팀 겨울 세일 9일차 추천 · 만원 이하 꿀게임 🎮\n만 원도 안 되는데 평가는 최고\n\n1. Sid Meier's Civilization® V — ₩3,200 (-90%) · 스팀 평가 95% · 리뷰 79,107개 · 한국어 지원\n2. Titanfall® 2 — ₩4,950 (-85%) · 스팀 평가 95% · 리뷰 98,656개\n3. Slay the Spire — ₩6,750 (-75%) · 스팀 평가 97% · 리뷰 77,901개 · 한국어 지원\n\n💬 셋 중에 하나만 산다면? 댓글로 번호를 남겨주세요!\n\n스팀 평가와 리뷰 수, 할인 정보를 바탕으로 고른 목록이에요.\n매주 화·목·토 추천 게임, 매일 밤 9시 오늘의 스팀 특가를 올려요. 구독해 두면 좋은 세일을 놓치지 않아요 🔔\n\n가격은 스팀 한국 스토어 기준이며 바뀔 수 있어요.\n\n#Shorts #스팀게임추천 #스팀할인 #스팀세일 #게임추천 #스팀특가",
+ "games": [
+  {
+   "app": 8930,
+   "name": "Sid Meier's Civilization® V",
+   "price": 3200.0,
+   "regular": 32000.0,
+   "off": 90,
+   "rating": 95,
+   "reviews": 79107
+  },
+  {
+   "app": 1237970,
+   "name": "Titanfall® 2",
+   "price": 4950.0,
+   "regular": 33000.0,
+   "off": 85,
+   "rating": 95,
+   "reviews": 98656
+  },
+  {
+   "app": 646570,
+   "name": "Slay the Spire",
+   "price": 6750.0,
+   "regular": 27000.0,
+   "off": 75,
+   "rating": 97,
+   "reviews": 77901
+  }
+ ]
+}
