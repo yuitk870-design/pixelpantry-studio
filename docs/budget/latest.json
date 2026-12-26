@@ -1,29 +1,36 @@
 {
- "date": "2026-12-25",
- "budget": 5000,
- "duration": 17.7,
- "title": "[스팀 겨울 세일 8일차] ₩5,000으로 스팀 게임 3개 산다면? — Before Your Eyes, Outlast 외 #Shorts",
+ "date": "2026-12-26",
+ "budget": 20000,
+ "duration": 21.1,
+ "title": "[스팀 겨울 세일 9일차] ₩20,000으로 스팀 게임 4개 산다면? — Undertale, DOOM 외 #Shorts",
  "games": [
   {
-   "app": 1082430,
-   "name": "Before Your Eyes",
-   "price": 1100.0,
-   "off": 90,
+   "app": 391540,
+   "name": "Undertale",
+   "price": 2100.0,
+   "off": 80,
+   "rating": 96
+  },
+  {
+   "app": 379720,
+   "name": "DOOM",
+   "price": 4400.0,
+   "off": 80,
+   "rating": 95
+  },
+  {
+   "app": 1145360,
+   "name": "Hades",
+   "price": 6750.0,
+   "off": 75,
    "rating": 98
   },
   {
-   "app": 238320,
-   "name": "Outlast",
-   "price": 1650.0,
-   "off": 90,
-   "rating": 96
-  },
-  {
-   "app": 219150,
-   "name": "Hotline Miami",
-   "price": 2200.0,
-   "off": 80,
-   "rating": 96
+   "app": 227300,
+   "name": "Euro Truck Simulator 2",
+   "price": 6750.0,
+   "off": 75,
+   "rating": 97
   }
  ]
 }
