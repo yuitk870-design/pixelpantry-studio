@@ -1,0 +1,160 @@
+{
+ "date": "2026-12-27",
+ "kind": "weekly",
+ "week": "12월 4주차",
+ "title": "이번 주 스팀 세일 TOP 10 — Rise of the Tomb Raider™ 90% 외 | 팬트리 스코어 (12월 4주차)",
+ "duration": 305.3,
+ "thumb": "longform/2026-12-27_thumb.jpg",
+ "top": [
+  {
+   "app": 391220,
+   "name": "Rise of the Tomb Raider™",
+   "price": 3300.0,
+   "off": 90,
+   "total": 90,
+   "grade": "S",
+   "s": [
+    20,
+    17,
+    20,
+    16,
+    17
+   ]
+  },
+  {
+   "app": 289070,
+   "name": "Sid Meier’s Civilization® VI",
+   "price": 6500.0,
+   "off": 90,
+   "total": 89,
+   "grade": "A",
+   "s": [
+    18,
+    15,
+    20,
+    16,
+    20
+   ]
+  },
+  {
+   "app": 632470,
+   "name": "Disco Elysium - The Final Cut",
+   "price": 4100.0,
+   "off": 90,
+   "total": 88,
+   "grade": "A",
+   "s": [
+    20,
+    17,
+    17,
+    17,
+    17
+   ]
+  },
+  {
+   "app": 49520,
+   "name": "Borderlands 2",
+   "price": 2100.0,
+   "off": 90,
+   "total": 87,
+   "grade": "A",
+   "s": [
+    20,
+    17,
+    20,
+    13,
+    17
+   ]
+  },
+  {
+   "app": 219990,
+   "name": "Grim Dawn",
+   "price": 2650.0,
+   "off": 90,
+   "total": 87,
+   "grade": "A",
+   "s": [
+    20,
+    17,
+    20,
+    13,
+    17
+   ]
+  },
+  {
+   "app": 1336490,
+   "name": "Against the Storm 어게인스트 더 스톰",
+   "price": 2990.0,
+   "off": 90,
+   "total": 87,
+   "grade": "A",
+   "s": [
+    20,
+    17,
+    20,
+    13,
+    17
+   ]
+  },
+  {
+   "app": 645630,
+   "name": "Car Mechanic Simulator 2018",
+   "price": 1290.0,
+   "off": 94,
+   "total": 84,
+   "grade": "A",
+   "s": [
+    20,
+    17,
+    20,
+    13,
+    14
+   ]
+  },
+  {
+   "app": 356190,
+   "name": "Middle-earth™: Shadow of War™",
+   "price": 5300.0,
+   "off": 90,
+   "total": 84,
+   "grade": "A",
+   "s": [
+    18,
+    15,
+    17,
+    17,
+    17
+   ]
+  },
+  {
+   "app": 304430,
+   "name": "INSIDE",
+   "price": 2600.0,
+   "off": 90,
+   "total": 83,
+   "grade": "A",
+   "s": [
+    20,
+    20,
+    15,
+    17,
+    11
+   ]
+  },
+  {
+   "app": 774361,
+   "name": "Blasphemous",
+   "price": 2600.0,
+   "off": 90,
+   "total": 83,
+   "grade": "A",
+   "s": [
+    20,
+    17,
+    15,
+    17,
+    14
+   ]
+  }
+ ]
+}

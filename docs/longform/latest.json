@@ -1,146 +1,11 @@
 {
- "date": "2026-12-23",
- "kind": "winter",
- "week": "2026",
- "title": "스팀 겨울 세일 꼭 살 게임 TOP 15 — Dying Light 90% 외 | 팬트리 스코어 (2026)",
- "duration": 436.8,
- "thumb": "longform/2026-12-23_thumb.jpg",
+ "date": "2026-12-27",
+ "kind": "weekly",
+ "week": "12월 4주차",
+ "title": "이번 주 스팀 세일 TOP 10 — Rise of the Tomb Raider™ 90% 외 | 팬트리 스코어 (12월 4주차)",
+ "duration": 305.3,
+ "thumb": "longform/2026-12-27_thumb.jpg",
  "top": [
-  {
-   "app": 239140,
-   "name": "Dying Light",
-   "price": 2740.0,
-   "off": 90,
-   "total": 94,
-   "grade": "S",
-   "s": [
-    20,
-    17,
-    20,
-    17,
-    20
-   ]
-  },
-  {
-   "app": 1190000,
-   "name": "Car Mechanic Simulator 2021",
-   "price": 2700.0,
-   "off": 90,
-   "total": 94,
-   "grade": "S",
-   "s": [
-    20,
-    20,
-    20,
-    17,
-    17
-   ]
-  },
-  {
-   "app": 550,
-   "name": "Left 4 Dead 2",
-   "price": 2200.0,
-   "off": 80,
-   "total": 93,
-   "grade": "S",
-   "s": [
-    16,
-    20,
-    20,
-    17,
-    20
-   ]
-  },
-  {
-   "app": 990080,
-   "name": "호그와트 레거시",
-   "price": 7980.0,
-   "off": 90,
-   "total": 92,
-   "grade": "S",
-   "s": [
-    18,
-    17,
-    20,
-    17,
-    20
-   ]
-  },
-  {
-   "app": 218620,
-   "name": "PAYDAY 2",
-   "price": 1070.0,
-   "off": 90,
-   "total": 92,
-   "grade": "S",
-   "s": [
-    20,
-    15,
-    20,
-    17,
-    20
-   ]
-  },
-  {
-   "app": 8930,
-   "name": "Sid Meier's Civilization® V",
-   "price": 3200.0,
-   "off": 90,
-   "total": 91,
-   "grade": "S",
-   "s": [
-    18,
-    20,
-    20,
-    13,
-    20
-   ]
-  },
-  {
-   "app": 1222140,
-   "name": "Detroit: Become Human",
-   "price": 4550.0,
-   "off": 90,
-   "total": 91,
-   "grade": "S",
-   "s": [
-    20,
-    20,
-    17,
-    17,
-    17
-   ]
-  },
-  {
-   "app": 361420,
-   "name": "ASTRONEER",
-   "price": 3200.0,
-   "off": 90,
-   "total": 90,
-   "grade": "S",
-   "s": [
-    20,
-    17,
-    20,
-    13,
-    20
-   ]
-  },
-  {
-   "app": 620,
-   "name": "Portal 2",
-   "price": 2200.0,
-   "off": 80,
-   "total": 90,
-   "grade": "S",
-   "s": [
-    16,
-    20,
-    20,
-    17,
-    17
-   ]
-  },
   {
    "app": 391220,
    "name": "Rise of the Tomb Raider™",
@@ -172,9 +37,9 @@
    ]
   },
   {
-   "app": 613100,
-   "name": "하우스 플리퍼",
-   "price": 2350.0,
+   "app": 632470,
+   "name": "Disco Elysium - The Final Cut",
+   "price": 4100.0,
    "off": 90,
    "total": 88,
    "grade": "A",
@@ -183,21 +48,6 @@
     17,
     17,
     17,
-    17
-   ]
-  },
-  {
-   "app": 433340,
-   "name": "Slime Rancher",
-   "price": 2150.0,
-   "off": 90,
-   "total": 87,
-   "grade": "A",
-   "s": [
-    20,
-    20,
-    17,
-    13,
     17
    ]
   },
@@ -229,6 +79,81 @@
     20,
     13,
     17
+   ]
+  },
+  {
+   "app": 1336490,
+   "name": "Against the Storm 어게인스트 더 스톰",
+   "price": 2990.0,
+   "off": 90,
+   "total": 87,
+   "grade": "A",
+   "s": [
+    20,
+    17,
+    20,
+    13,
+    17
+   ]
+  },
+  {
+   "app": 645630,
+   "name": "Car Mechanic Simulator 2018",
+   "price": 1290.0,
+   "off": 94,
+   "total": 84,
+   "grade": "A",
+   "s": [
+    20,
+    17,
+    20,
+    13,
+    14
+   ]
+  },
+  {
+   "app": 356190,
+   "name": "Middle-earth™: Shadow of War™",
+   "price": 5300.0,
+   "off": 90,
+   "total": 84,
+   "grade": "A",
+   "s": [
+    18,
+    15,
+    17,
+    17,
+    17
+   ]
+  },
+  {
+   "app": 304430,
+   "name": "INSIDE",
+   "price": 2600.0,
+   "off": 90,
+   "total": 83,
+   "grade": "A",
+   "s": [
+    20,
+    20,
+    15,
+    17,
+    11
+   ]
+  },
+  {
+   "app": 774361,
+   "name": "Blasphemous",
+   "price": 2600.0,
+   "off": 90,
+   "total": 83,
+   "grade": "A",
+   "s": [
+    20,
+    17,
+    15,
+    17,
+    14
    ]
   }
  ]
