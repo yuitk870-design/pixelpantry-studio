@@ -1,36 +1,29 @@
 {
- "date": "2026-12-27",
- "budget": 10000,
- "duration": 20.1,
- "title": "[스팀 겨울 세일 10일차] ₩10,000으로 스팀 게임 4개 산다면? — Counter-Strike, 하우스 플리퍼 외 #Shorts",
+ "date": "2026-12-28",
+ "budget": 5000,
+ "duration": 16.7,
+ "title": "[스팀 겨울 세일 11일차] ₩5,000으로 스팀 게임 3개 산다면? — Super Meat Boy, Insurgency 외 #Shorts",
  "games": [
   {
-   "app": 10,
-   "name": "Counter-Strike",
-   "price": 2200.0,
-   "off": 80,
-   "rating": 96
+   "app": 40800,
+   "name": "Super Meat Boy",
+   "price": 1280.0,
+   "off": 92,
+   "rating": 93
   },
   {
-   "app": 613100,
-   "name": "하우스 플리퍼",
-   "price": 2350.0,
+   "app": 222880,
+   "name": "Insurgency",
+   "price": 1550.0,
    "off": 90,
-   "rating": 94
+   "rating": 92
   },
   {
-   "app": 219740,
-   "name": "Don't Starve",
-   "price": 2620.0,
-   "off": 75,
-   "rating": 96
-  },
-  {
-   "app": 239140,
-   "name": "Dying Light",
-   "price": 2740.0,
+   "app": 433340,
+   "name": "Slime Rancher",
+   "price": 2150.0,
    "off": 90,
-   "rating": 94
+   "rating": 98
   }
  ]
 }
