@@ -1,5 +1,5 @@
 """Small Korean narration helper (free Edge TTS). If anything fails, callers just get None and the short has music only."""
-import asyncio, os, subprocess, tempfile
+import asyncio, os, subprocess, tempfile, time
 import numpy as np
 
 SR = 44100
@@ -13,7 +13,14 @@ def say(text, rate="+15%", pitch=PITCH):
         import edge_tts
         tmp = tempfile.mkdtemp()
         mp3 = os.path.join(tmp, "v.mp3")
-        asyncio.run(edge_tts.Communicate(text, VOICE, rate=rate, pitch=pitch).save(mp3))
+        for k in range(6):  # the free voice service drops some requests: try again
+            try:
+                asyncio.run(edge_tts.Communicate(text, VOICE, rate=rate, pitch=pitch).save(mp3))
+                break
+            except Exception:
+                if k == 5:
+                    raise
+                time.sleep(3 + 3 * k)
         raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", mp3, "-ac", "1", "-ar", str(SR),
                               "-af", "silenceremove=start_periods=1:start_threshold=-45dB,areverse,"
                                      "silenceremove=start_periods=1:start_threshold=-45dB,areverse",
