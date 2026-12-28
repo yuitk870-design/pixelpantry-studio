@@ -36,12 +36,6 @@ jobs:
           git commit -m "daily short $(date -u +%F)" || echo "nothing to commit"
           git pull --rebase --autostash
           git push
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: docs
-      - id: deployment
-        uses: actions/deploy-pages@v4
       - name: Upload to YouTube (scheduled 21:00 KST)
         env:
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
@@ -55,3 +49,20 @@ jobs:
             --tags "스팀할인,스팀세일,스팀겨울세일,게임할인,스팀특가,오늘의특가,픽셀팬트리" \
             --thumbnail "docs/daily/${D}_thumb.jpg" \
             --publish-at "${D}T21:00:00+09:00"
+      # The website copy comes after YouTube, and a GitHub Pages hiccup never fails the run
+      - uses: actions/configure-pages@v5
+        continue-on-error: true
+      - uses: actions/upload-pages-artifact@v3
+        continue-on-error: true
+        with:
+          path: docs
+      - id: deployment
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+      - name: Wait before trying the website again
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 45
+      - name: Deploy the website again
+        if: steps.deployment.outcome == 'failure'
+        continue-on-error: true
+        uses: actions/deploy-pages@v4

@@ -45,15 +45,6 @@ jobs:
           git commit -m "recommend short $(date -u +%F)" || echo "nothing to commit"
           git pull --rebase --autostash
           git push
-      - uses: actions/configure-pages@v5
-        if: steps.render.outputs.made == 'true'
-      - uses: actions/upload-pages-artifact@v3
-        if: steps.render.outputs.made == 'true'
-        with:
-          path: docs
-      - id: deployment
-        if: steps.render.outputs.made == 'true'
-        uses: actions/deploy-pages@v4
       - name: Upload to YouTube (scheduled 18:00 KST)
         if: steps.render.outputs.made == 'true'
         env:
@@ -67,3 +58,23 @@ jobs:
             --title-file docs/recommend/latest_title.txt --desc-file docs/recommend/latest_caption.txt \
             --tags "스팀게임추천,게임추천,스팀할인,스팀세일,스팀겨울세일,게임할인,스팀특가,픽셀팬트리" \
             --publish-at "${D}T18:00:00+09:00"
+      # The website copy comes after YouTube, and a GitHub Pages hiccup never fails the run
+      - uses: actions/configure-pages@v5
+        if: steps.render.outputs.made == 'true'
+        continue-on-error: true
+      - uses: actions/upload-pages-artifact@v3
+        if: steps.render.outputs.made == 'true'
+        continue-on-error: true
+        with:
+          path: docs
+      - id: deployment
+        if: steps.render.outputs.made == 'true'
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+      - name: Wait before trying the website again
+        if: steps.render.outputs.made == 'true' && steps.deployment.outcome == 'failure'
+        run: sleep 45
+      - name: Deploy the website again
+        if: steps.render.outputs.made == 'true' && steps.deployment.outcome == 'failure'
+        continue-on-error: true
+        uses: actions/deploy-pages@v4

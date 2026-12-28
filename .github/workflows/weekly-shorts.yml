@@ -34,13 +34,8 @@ jobs:
           git config user.email "pixelpantry-bot@users.noreply.github.com"
           git add docs
           git commit -m "weekly shorts $(date -u +%F)" || echo "nothing to commit"
+          git pull --rebase --autostash
           git push
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: docs
-      - id: deployment
-        uses: actions/deploy-pages@v4
       - name: Upload to YouTube (scheduled 18:00 KST)
         env:
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
@@ -53,3 +48,20 @@ jobs:
             --title-file docs/weekly/latest_title.txt --desc-file docs/weekly/latest_caption.txt \
             --tags "스팀할인,스팀세일,게임할인,스팀특가,스팀할인TOP5,픽셀팬트리" \
             --publish-at "${D}T18:00:00+09:00"
+      # The website copy comes after YouTube, and a GitHub Pages hiccup never fails the run
+      - uses: actions/configure-pages@v5
+        continue-on-error: true
+      - uses: actions/upload-pages-artifact@v3
+        continue-on-error: true
+        with:
+          path: docs
+      - id: deployment
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+      - name: Wait before trying the website again
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 45
+      - name: Deploy the website again
+        if: steps.deployment.outcome == 'failure'
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
