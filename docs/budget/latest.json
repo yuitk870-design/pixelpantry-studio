@@ -1,28 +1,35 @@
 {
- "date": "2026-12-28",
- "budget": 5000,
- "duration": 16.7,
- "title": "[스팀 겨울 세일 11일차] ₩5,000으로 스팀 게임 3개 산다면? — Super Meat Boy, Insurgency 외 #Shorts",
+ "date": "2026-12-29",
+ "budget": 20000,
+ "duration": 22.1,
+ "title": "[스팀 겨울 세일 12일차] ₩20,000으로 스팀 게임 4개 산다면? — Portal 2, Vampire Survivors 외 #Shorts",
  "games": [
   {
-   "app": 40800,
-   "name": "Super Meat Boy",
-   "price": 1280.0,
-   "off": 92,
-   "rating": 93
+   "app": 620,
+   "name": "Portal 2",
+   "price": 2200.0,
+   "off": 80,
+   "rating": 98
   },
   {
-   "app": 222880,
-   "name": "Insurgency",
-   "price": 1550.0,
-   "off": 90,
-   "rating": 92
+   "app": 1794680,
+   "name": "Vampire Survivors",
+   "price": 3750.0,
+   "off": 25,
+   "rating": 98
   },
   {
-   "app": 433340,
-   "name": "Slime Rancher",
-   "price": 2150.0,
-   "off": 90,
+   "app": 420530,
+   "name": "OneShot",
+   "price": 4400.0,
+   "off": 60,
+   "rating": 98
+  },
+  {
+   "app": 413150,
+   "name": "Stardew Valley",
+   "price": 9600.0,
+   "off": 40,
    "rating": 98
   }
  ]
