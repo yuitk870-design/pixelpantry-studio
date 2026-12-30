@@ -1,36 +1,36 @@
 {
- "date": "2026-12-29",
- "budget": 20000,
- "duration": 22.1,
- "title": "[스팀 겨울 세일 12일차] ₩20,000으로 스팀 게임 4개 산다면? — Portal 2, Vampire Survivors 외 #Shorts",
+ "date": "2026-12-30",
+ "budget": 10000,
+ "duration": 20.2,
+ "title": "[스팀 겨울 세일 13일차] ₩10,000으로 스팀 게임 4개 산다면? — Killing Floor, Left 4 Dead 2 외 #Shorts",
  "games": [
   {
-   "app": 620,
-   "name": "Portal 2",
+   "app": 1250,
+   "name": "Killing Floor",
+   "price": 2100.0,
+   "off": 90,
+   "rating": 96
+  },
+  {
+   "app": 550,
+   "name": "Left 4 Dead 2",
    "price": 2200.0,
    "off": 80,
-   "rating": 98
+   "rating": 97
   },
   {
-   "app": 1794680,
-   "name": "Vampire Survivors",
-   "price": 3750.0,
-   "off": 25,
-   "rating": 98
+   "app": 22380,
+   "name": "Fallout: New Vegas",
+   "price": 2750.0,
+   "off": 75,
+   "rating": 96
   },
   {
-   "app": 420530,
-   "name": "OneShot",
-   "price": 4400.0,
-   "off": 60,
-   "rating": 98
-  },
-  {
-   "app": 413150,
-   "name": "Stardew Valley",
-   "price": 9600.0,
-   "off": 40,
-   "rating": 98
+   "app": 205100,
+   "name": "Dishonored",
+   "price": 2880.0,
+   "off": 75,
+   "rating": 97
   }
  ]
 }
