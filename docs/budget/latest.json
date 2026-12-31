@@ -1,36 +1,29 @@
 {
- "date": "2026-12-30",
- "budget": 10000,
- "duration": 20.2,
- "title": "[스팀 겨울 세일 13일차] ₩10,000으로 스팀 게임 4개 산다면? — Killing Floor, Left 4 Dead 2 외 #Shorts",
+ "date": "2026-12-31",
+ "budget": 5000,
+ "duration": 15.9,
+ "title": "[스팀 겨울 세일 14일차] ₩5,000으로 스팀 게임 3개 산다면? — Super Hexagon, Cruelty Squad 외 #Shorts",
  "games": [
   {
-   "app": 1250,
-   "name": "Killing Floor",
-   "price": 2100.0,
+   "app": 221640,
+   "name": "Super Hexagon",
+   "price": 850.0,
+   "off": 75,
+   "rating": 97
+  },
+  {
+   "app": 1388770,
+   "name": "Cruelty Squad",
+   "price": 2050.0,
    "off": 90,
    "rating": 96
   },
   {
-   "app": 550,
-   "name": "Left 4 Dead 2",
-   "price": 2200.0,
-   "off": 80,
-   "rating": 97
-  },
-  {
-   "app": 22380,
-   "name": "Fallout: New Vegas",
-   "price": 2750.0,
-   "off": 75,
-   "rating": 96
-  },
-  {
-   "app": 205100,
-   "name": "Dishonored",
-   "price": 2880.0,
-   "off": 75,
-   "rating": 97
+   "app": 413410,
+   "name": "Danganronpa: Trigger Happy Havoc",
+   "price": 2100.0,
+   "off": 90,
+   "rating": 95
   }
  ]
 }
