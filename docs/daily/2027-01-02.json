@@ -1,0 +1,34 @@
+{
+ "date": "2027-01-02",
+ "video": "https://yuitk870-design.github.io/pixelpantry-studio/daily/2027-01-02.mp4",
+ "cover": "https://yuitk870-design.github.io/pixelpantry-studio/daily/2027-01-02.jpg",
+ "duration": 13.6,
+ "title": "[스팀 겨울 세일 16일차] ₩3,300에 A Way Out? 지금이 역대 최저가 (-90%) | 액션·어드벤처 게임 #Shorts",
+ "caption": "오늘의 스팀 특가 #82: A Way Out\n🎄 스팀 겨울 세일 16일차 — 세일 기간엔 매일 장바구니 챌린지도 올라와요!\n\n💰 지금 ₩3,300 (정가 ₩33,000, -90%)\n📉 역대 최저가 약 ₩3,300 → 지금이 최저가 수준!\n👍 스팀 평가 88% (리뷰 26,572개)\n🏆 팬트리 스코어 75점 (B등급) · 판정: 사도 괜찮아요\n   아쉬운 점: 한국어 미지원\n📅 지금 스팀 겨울 세일 진행 중!\n\n💬 이 가격이면 산다, 안 산다? 댓글로 알려주세요!\n매일 밤 9시, 오늘의 스팀 특가를 하나씩 소개해요. 구독해 두면 좋은 세일을 놓치지 않아요 🔔\n\n가격은 스팀 한국 스토어 기준이며 바뀔 수 있어요.\n\n#Shorts #스팀할인 #스팀세일 #게임할인 #스팀특가",
+ "game": "A Way Out",
+ "app": 1222700,
+ "price": 3300.0,
+ "regular": 33000.0,
+ "off": 90,
+ "low_krw": 3300.0,
+ "is_low": true,
+ "no": 82,
+ "variant": "price_q",
+ "thumb": "https://yuitk870-design.github.io/pixelpantry-studio/daily/2027-01-02_thumb.jpg",
+ "score": {
+  "total": 75,
+  "grade": "B",
+  "s": [
+   20,
+   15,
+   17,
+   6,
+   17
+  ],
+  "ko": "none",
+  "deck": 2,
+  "hours": 6.1,
+  "won_per_hour": 544,
+  "ccu": 2794
+ }
+}
