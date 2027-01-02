@@ -1,7 +1,7 @@
 name: Daily LootDrop short
 on:
   schedule:
-    - cron: "37 9 * * *"   # every day 09:37 UTC (18:37 KST), ~2.5h before the 21:00 KST upload slot
+    - cron: "37 9 * * *"   # daily 09:37 UTC (18:37 KST); the script only makes a video on Mon/Wed/Fri/Sun KST, published 21:00 KST
   workflow_dispatch:
 permissions:
   contents: write
@@ -27,8 +27,12 @@ jobs:
           python-version: "3.11"
       - run: pip install pillow numpy scipy requests edge-tts
       - name: Render today's short
+        id: render
+        env:
+          FORCE_RUN: ${{ github.event_name == 'workflow_dispatch' && '1' || '0' }}
         run: python scripts/daily_short.py
       - name: Save results to the repo
+        if: steps.render.outputs.made == 'true'
         run: |
           git config user.name "pixelpantry-bot"
           git config user.email "pixelpantry-bot@users.noreply.github.com"
@@ -37,6 +41,7 @@ jobs:
           git pull --rebase --autostash
           git push
       - name: Upload to YouTube (scheduled 21:00 KST)
+        if: steps.render.outputs.made == 'true'
         env:
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
@@ -51,18 +56,21 @@ jobs:
             --publish-at "${D}T21:00:00+09:00"
       # The website copy comes after YouTube, and a GitHub Pages hiccup never fails the run
       - uses: actions/configure-pages@v5
+        if: steps.render.outputs.made == 'true'
         continue-on-error: true
       - uses: actions/upload-pages-artifact@v3
+        if: steps.render.outputs.made == 'true'
         continue-on-error: true
         with:
           path: docs
       - id: deployment
+        if: steps.render.outputs.made == 'true'
         continue-on-error: true
         uses: actions/deploy-pages@v4
       - name: Wait before trying the website again
-        if: steps.deployment.outcome == 'failure'
+        if: steps.render.outputs.made == 'true' && steps.deployment.outcome == 'failure'
         run: sleep 45
       - name: Deploy the website again
-        if: steps.deployment.outcome == 'failure'
+        if: steps.render.outputs.made == 'true' && steps.deployment.outcome == 'failure'
         continue-on-error: true
         uses: actions/deploy-pages@v4
