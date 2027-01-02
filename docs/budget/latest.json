@@ -1,36 +1,36 @@
 {
- "date": "2027-01-01",
- "budget": 20000,
- "duration": 24.0,
- "title": "[스팀 겨울 세일 15일차] ₩20,000으로 스팀 게임 4개 산다면? — Portal, Half-Life 2 외 #Shorts",
+ "date": "2027-01-02",
+ "budget": 10000,
+ "duration": 20.5,
+ "title": "[스팀 겨울 세일 16일차] ₩10,000으로 스팀 게임 4개 산다면? — Before Your Eyes, Undertale 외 #Shorts",
  "games": [
   {
-   "app": 400,
-   "name": "Portal",
+   "app": 1082430,
+   "name": "Before Your Eyes",
+   "price": 1100.0,
+   "off": 90,
+   "rating": 98
+  },
+  {
+   "app": 391540,
+   "name": "Undertale",
+   "price": 2100.0,
+   "off": 80,
+   "rating": 96
+  },
+  {
+   "app": 70,
+   "name": "Half-Life",
    "price": 2200.0,
    "off": 80,
-   "rating": 98
+   "rating": 96
   },
   {
-   "app": 220,
-   "name": "Half-Life 2",
-   "price": 2200.0,
-   "off": 80,
-   "rating": 97
-  },
-  {
-   "app": 508440,
-   "name": "Totally Accurate Battle Simulator",
-   "price": 7310.0,
-   "off": 66,
-   "rating": 98
-  },
-  {
-   "app": 774801,
-   "name": "Crab Champions",
-   "price": 8250.0,
-   "off": 25,
-   "rating": 98
+   "app": 1222140,
+   "name": "Detroit: Become Human",
+   "price": 4550.0,
+   "off": 90,
+   "rating": 95
   }
  ]
 }
