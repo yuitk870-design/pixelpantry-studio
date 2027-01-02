@@ -180,8 +180,9 @@ def render(cur, arts, infos, nxt_names, deadline, out_mp4):
     T_HOOK = 1.6
     talls = [load_img(g["imgs"].get("OfferImageTall") or g["imgs"].get("Thumbnail") or next(iter(g["imgs"].values()))) for g in cur[:1]]
     names = cur[0]["title"] + (f" 외 {len(cur) - 1}개" if len(cur) > 1 else "")
-    hook = PB.Hook(talls if len(cur) == 1 else arts, [("지금 공짜!", 210, YEL, 330), ("에픽 무료 게임", 110, WHITE, 510),
-                                                      (names, 100, WHITE, 1300), ("받으면 평생 내 거!", 90, GREEN, 1430)])
+    import clips as CL
+    hook = PB.Hook(talls if len(cur) == 1 else arts, [("지금 공짜!", 210, YEL, 330), ("에픽 무료 게임", 110, WHITE, 510), (names, 110, WHITE, 1430)],
+                   clip=CL.best_clip([i["app"] for i in infos if i.get("app")], 2.0, FPS))
     T_CARDS = max(3.2 * len(cards), (t - T_HOOK) * 0.75)
     T_CARD = T_CARDS / len(cards)
     dur = max(T_HOOK + T_CARDS + 2.6, t + 0.8)
@@ -205,7 +206,7 @@ def render(cur, arts, infos, nxt_names, deadline, out_mp4):
         else:
             a = ease((tt - t_out - 0.3) / 0.5)
             text_c(img, 600, "매주 에픽 무료 게임", f(76, True), WHITE, a)
-            text_c(img, 710, "매일 밤 9시 스팀 특가", f(90, True), YEL, a)
+            text_c(img, 710, "월·수·금·일 밤 9시 특가", f(72, True), YEL, a)
             b = ease((tt - t_out - 0.7) / 0.5)
             if b > 0:
                 layer = Image.new("RGBA", (W, H), (0, 0, 0, 0)); ld = ImageDraw.Draw(layer); fu = f(58, True)
@@ -306,7 +307,7 @@ def main():
             lines.append(f"  https://store.epicgames.com/ko/p/{g['slug']}")
     lines += ["", f"⏰ {deadline}까지 받으면 계정에 영구 소장돼요.",
               f"🔜 다음 무료 게임: {nxt_names}" if nxt_names else "", "",
-              "매주 에픽 무료 게임, 매일 밤 9시 오늘의 스팀 특가를 소개해요. 구독해 두면 놓치지 않아요 🔔",
+              "매주 에픽 무료 게임, 월·수·금·일 밤 9시 오늘의 스팀 특가를 소개해요. 구독해 두면 놓치지 않아요 🔔",
               "💬 다음에 소개했으면 하는 게임이 있으면 댓글로 알려주세요!", "",
               "#Shorts #에픽무료 #에픽게임즈 #무료게임 #스팀특가 #게임할인"]
     caption = "\n".join(x for i, x in enumerate(lines) if not (x == "" and i > 0 and lines[i - 1] == ""))

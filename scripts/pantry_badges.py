@@ -171,7 +171,8 @@ class Hook:
     arts: PIL images (1 = full-bleed portrait art, 2-3 = stacked rows, 4 = 2x2 grid).
     lines: [(text, max_size, color, center_y)], drawn with a thick outline and shrunk to fit."""
 
-    def __init__(self, arts, lines, W=1080, H=1920):
+    def __init__(self, arts, lines, W=1080, H=1920, clip=None, fps=30):
+        self.clip, self.fps = clip, fps
         arts = [a for a in arts if a is not None][:4]
         base = Image.new("RGB", (W, H), (30, 24, 48))
         n = len(arts)
@@ -184,11 +185,13 @@ class Hook:
         elif n == 4:
             for i, a in enumerate(arts):
                 base.paste(cover(a, W // 2, H // 2, top=0.2), ((i % 2) * (W // 2), (i // 2) * (H // 2)))
-        shade = Image.new("L", (1, H), 60)
+        shade = Image.new("L", (1, H), 10 if clip else 60)
         for y in range(H):
             near = min((abs(y - cy) for _, _, _, cy in lines), default=H)
-            shade.putpixel((0, y), int(60 + 110 * max(0.0, 1 - near / 260)))
-        base.paste(Image.new("RGB", (W, H), (8, 6, 14)), (0, 0), shade.resize((W, H)))
+            shade.putpixel((0, y), int((10 if clip else 60) + 110 * max(0.0, 1 - near / 260)))
+        shade = shade.resize((W, H))
+        self.shade = Image.new("RGBA", (W, H), (8, 6, 14, 255)); self.shade.putalpha(shade)
+        base.paste(Image.new("RGB", (W, H), (8, 6, 14)), (0, 0), shade)
         self.base, self.W, self.H = base, W, H
         self.text = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(self.text)
         for t, size, col, cy in lines:
@@ -197,7 +200,11 @@ class Hook:
             d.text((W / 2, cy), t, font=f(size), fill=col, anchor="mm", stroke_width=max(6, size // 11), stroke_fill=BLACK)
 
     def frame(self, t, dur):
-        """RGBA frame at t: slow zoom on the art, text fixed and fully visible from t=0."""
+        """RGBA frame at t: moving gameplay (or a slow zoom on the art), text fixed and fully visible from t=0."""
+        if self.clip:
+            im = self.clip[min(len(self.clip) - 1, int(t * self.fps))].resize((self.W, self.H), Image.BILINEAR).convert("RGBA")
+            im.alpha_composite(self.shade); im.alpha_composite(self.text)
+            return im
         z = 1 + 0.10 * min(1.0, t / max(0.1, dur))
         w, h = int(self.W / z), int(self.H / z)
         x, y = (self.W - w) // 2, (self.H - h) // 2

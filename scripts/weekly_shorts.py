@@ -178,7 +178,9 @@ def render(deals, arts, date_str, out_mp4, out_cover):
     caps = PB.Captions(cues)
     n = int(dur * FPS)
     best = max(d["off"] for d in deals)
-    hook = PB.Hook(arts[:3], [("이번 주 스팀 할인", 130, WHITE, 780), (f"TOP {len(cards)}", 260, YEL, 980), (f"최대 -{best}%", 130, WHITE, 1180)])
+    import clips as CL
+    hook = PB.Hook(arts[:3], [("스팀 할인", 130, WHITE, 310), (f"TOP {len(cards)}", 230, YEL, 490), (f"최대 -{best}%", 130, WHITE, 1450)],
+                   clip=CL.best_clip([d["id"] for d in deals], 2.6, FPS))
     cards[0].save(out_cover.replace(".jpg", ".png"))
     cover = bg.copy().convert("RGBA"); cover.alpha_composite(cards[0], (60, 470))
     text_c(cover, 200, "이번 주 스팀 할인", f(84, True), WHITE); text_c(cover, 310, "TOP PICK", f(60, True), PINK)
@@ -210,7 +212,7 @@ def render(deals, arts, date_str, out_mp4, out_cover):
         if t >= to:
             a = ease((t - to) / 0.5)
             text_c(img, 640, "매주 수요일 TOP 5", f(80, True), WHITE, a)
-            text_c(img, 750, "매일 밤 9시 특가", f(100, True), YEL, a)
+            text_c(img, 750, "월·수·금·일 밤 9시 특가", f(72, True), YEL, a)
             b = ease((t - to - 0.4) / 0.5)
             if b > 0:
                 layer = Image.new("RGBA", (W, H), (0, 0, 0, 0)); ld = ImageDraw.Draw(layer); fu = f(58, True)
@@ -267,7 +269,7 @@ def texts(deals):
     lines = [f"이번 주 스팀 할인 TOP {n} 🎮", ""]
     for i, d in enumerate(deals, 1):
         lines.append(f"{i}. {d['name']} — ₩{int(round(d['sale'])):,} (-{d['off']}%)")
-    lines += ["", "매주 수요일 TOP 5, 매일 밤 9시 오늘의 스팀 특가를 소개해요. 구독해 두면 좋은 세일을 놓치지 않아요 🔔", "💬 다음에 소개했으면 하는 게임이 있으면 댓글로 알려주세요!", "",
+    lines += ["", "매주 수요일 TOP 5, 월·수·금·일 밤 9시 오늘의 스팀 특가를 소개해요. 구독해 두면 좋은 세일을 놓치지 않아요 🔔", "💬 다음에 소개했으면 하는 게임이 있으면 댓글로 알려주세요!", "",
               "가격은 스팀 한국 스토어 기준이며 바뀔 수 있어요.", "",
               "#Shorts #스팀할인 #스팀세일 #게임할인 #스팀특가"]
     return title, "\n".join(lines)

@@ -1,5 +1,5 @@
 """'Recommended games' Short for 픽셀팬트리 | 스팀 특가·추천 (Pixel Pantry).
-Runs daily on GitHub Actions but only makes a video on Tue/Thu/Sat (KST). Picks 3 well-reviewed Steam games that are on sale
+Runs daily on GitHub Actions but only makes a video on Mon/Thu (KST). Picks 3 well-reviewed Steam games that are on sale
 from site/game/data.json, using a theme that rotates every week, re-checks live Korean prices, renders a
 1080x1920 video with original chiptune audio and writes docs/recommend/<date>.mp4 + latest.json + title/caption.
 """
@@ -10,6 +10,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 import audio as A
 import weekly_shorts as WS
 import daily_short as DS
+import clips as CL
 
 ROOT = WS.ROOT
 OUT = os.path.join(ROOT, "docs", "recommend")
@@ -40,7 +41,7 @@ THEMES = [
     {"key": "casual", "title": "가볍게 즐기는 게임", "say": "부담 없이 가볍게 하기 좋은 게임이에요.", "sub": "부담 없이 가볍게 하기 좋은 게임",
      "ok": lambda g: any(x in g.get("genres", []) for x in ("캐주얼", "시뮬레이션")) and (g.get("rating") or 0) >= 88},
 ]
-RUN_DAYS = (1, 3, 5)  # Tue, Thu, Sat (KST)
+RUN_DAYS = (0, 3)  # Mon, Thu (KST)
 
 
 def should_make(today):
@@ -132,12 +133,12 @@ def render(games, arts, theme, today, out_mp4, out_cover):
     import pantry_badges as PB
     sd = DS.sale_day(today)
     head = f"{sd[0]} {sd[1]}일차 추천" if sd else "오늘의 추천 게임"
-    sched = "매주 화·목·토 추천 게임"
+    sched = "매주 월·목 추천 게임"
     low_p = min(g["price"] for g in games)
     txt_intro = f"{theme['title'].replace('·', ', ')} 추천 세 개!"
     txt_cards = [f"{i + 1}번, {tts.short_name(g['name'])}! 지금 {g['off']}% 할인!" for i, g in enumerate(games)]
     txt_out = ("셋 중에 하나만 산다면? 댓글로 번호 남겨주세요! " +
-               "화, 목, 토 추천 게임, 구독하고 받아보세요!")
+               "월, 목 추천 게임, 구독하고 받아보세요!")
     v_intro, d_intro = tts.say(txt_intro)
     v_cards = [tts.say(tx, rate="+22%") for tx in txt_cards]
     v_out, d_out = tts.say(txt_out, rate="+20%")
@@ -159,8 +160,8 @@ def render(games, arts, theme, today, out_mp4, out_cover):
         to0 = T_INTRO + T_CARD * len(cards) + 0.3
         cues.append((to0, to0 + d_out + 0.3, txt_out))
     caps = PB.Captions(cues)
-    hook = PB.Hook(arts, [(theme["title"], 170, YEL, 800), ("추천 TOP 3", 150, WHITE, 990), (f"최저 {won(low_p)}부터", 100, WHITE, 1150),
-                          (head.replace(" 추천", "").replace("오늘의 게임", "지금 할인 중"), 72, WHITE, 1390)])
+    hook = PB.Hook(arts, [(theme["title"], 170, YEL, 340), ("추천 TOP 3", 130, WHITE, 510), (f"{won(low_p)}부터", 110, WHITE, 1450)],
+                   clip=CL.best_clip([g["app"] for g in games], 2.6, FPS))
     cover = bg.copy().convert("RGBA"); cover.alpha_composite(cards[0], (60, 500))
     text_c(cover, 200, head, f(84, True), WHITE); text_c(cover, 310, theme["title"], f(70, True), YEL)
     cover.convert("RGB").save(out_cover, quality=92)
@@ -199,7 +200,7 @@ def render(games, arts, theme, today, out_mp4, out_cover):
             img.alpha_composite(nl)
             text_c(img, 830, "댓글로 번호 남겨주세요!", f(56, True), (150, 170, 230), a)
             text_c(img, 950, sched, f(64, True), WHITE, a)
-            text_c(img, 1040, "매일 밤 9시 특가", f(84, True), YEL, a)
+            text_c(img, 1040, "월·수·금·일 밤 9시 특가", f(72, True), YEL, a)
             b = ease((t - to - 0.4) / 0.5)
             if b > 0:
                 layer = Image.new("RGBA", (W, H), (0, 0, 0, 0)); ld = ImageDraw.Draw(layer); fu = f(58, True)
@@ -255,8 +256,8 @@ def texts(games, theme, today):
         lines.append(f"{i}. {g['name']} — {won(g['price'])} (-{g['off']}%) · {why(g)}")
     lines += ["", "💬 셋 중에 하나만 산다면? 댓글로 번호를 남겨주세요!", "",
               "스팀 평가와 리뷰 수, 할인 정보를 바탕으로 고른 목록이에요.",
-              "매주 화·목·토 추천 게임, " +
-              "매일 밤 9시 오늘의 스팀 특가를 올려요. 구독해 두면 좋은 세일을 놓치지 않아요 🔔", "",
+              "매주 월·목 추천 게임, " +
+              "월·수·금·일 밤 9시 오늘의 스팀 특가를 올려요. 구독해 두면 좋은 세일을 놓치지 않아요 🔔", "",
               "가격은 스팀 한국 스토어 기준이며 바뀔 수 있어요.", "",
               "#Shorts #스팀게임추천 #스팀할인 #스팀세일 #게임추천 #스팀특가"]
     return title, "\n".join(lines)
@@ -267,18 +268,13 @@ def main():
     today = dt.datetime.now(KST).date()
     if len(sys.argv) > 1:
         today = dt.date.fromisoformat(sys.argv[1])  # testing
-    made = should_make(today) or os.environ.get("FORCE_RUN") == "1"
-    gho = os.environ.get("GITHUB_OUTPUT")
-    if gho:
-        with open(gho, "a") as fh:
-            fh.write(f"made={'true' if made else 'false'}\n")
-    if not made:
-        print("not a recommend day", today); return
+    if not should_make(today) and os.environ.get("FORCE_RUN") != "1":
+        print("not a recommend day", today); DS.tell_workflow(False); return
     with open(DATA, encoding="utf-8") as fh:
         games = json.load(fh)
     hist_path = os.path.join(OUT, "history.json")
     history = json.load(open(hist_path, encoding="utf-8")) if os.path.exists(hist_path) else []
-    recent = set(str(a) for h in history[-8:] for a in h.get("apps", []))
+    recent = DS.recent_apps(today)
     picked, relaxed = [], True
     for theme in theme_order(history):
         picked, relaxed = pick(games, theme, recent, strict=True)
@@ -288,7 +284,8 @@ def main():
         picked, relaxed = pick(games, THEMES[0], recent)
         theme = {"key": "best", "title": "평가 좋은 할인 게임", "sub": "스팀 평가가 좋은 게임만 모았어요", "say": "스팀 평가가 좋은 게임만 모았어요."}
     if len(picked) < 3:
-        print("not enough games", len(picked)); sys.exit(1)
+        print("not enough fresh games, skipping", len(picked)); DS.tell_workflow(False); return
+    DS.tell_workflow(True)
     arts = [WS.load_art(g["app"]) for g in picked]
     ds = today.isoformat()
     mp4 = os.path.join(OUT, f"{ds}.mp4"); cover = os.path.join(OUT, f"{ds}.jpg")

@@ -13,6 +13,7 @@ import audio as A
 import weekly_shorts as WS  # shared drawing helpers (fonts, colours, art loader)
 import pantry_score as PS     # 팬트리 스코어 (5 x 20 points)
 import pantry_badges as PB    # shield badge, achievement toast, thumbnail
+import clips as CL            # gameplay opening clip
 
 ROOT = WS.ROOT
 OUT = os.path.join(ROOT, "docs", "daily")
@@ -56,14 +57,14 @@ def hook_variant(g, no):
         vs = [("low", f"{name} 역대 최저가! 지금 {p} (-{off}%)", "역대 최저가 떴다!", f"-{off}%  {p}"),
               ("price_q", f"{p}에 {name}? 지금이 역대 최저가 (-{off}%)", f"{p}에 이 게임?", "지금이 역대 최저가")]
         if r >= 90:
-            vs.append(("rating", f"평가 {r}% 명작 {name}, 역대 최저가 {p} (-{off}%)", f"평가 {r}% 명작이", f"역대 최저가 {p}"))
+            vs.append(("rating", f"평가 {r}% 명작 {name}, 역대 최저가 {p} (-{off}%)", f"평가 {r}% 명작!", f"역대 최저가 {p}"))
         if g["price"] <= 5000:
             vs.append(("coffee", f"커피 한 잔 값 {p}! {name} 역대 최저가 (-{off}%)", "커피 한 잔 값!", f"단돈 {p}"))
     else:
         vs = [("wait", f"{name} 지금 {p} (-{off}%) 살까? 기다릴까?", "지금 살까? 기다릴까?", f"-{off}%  {p}"),
               ("buy_q", f"{name} {off}% 할인, 지금 사도 될까? ({p})", "지금 사도 될까?", f"-{off}%  {p}")]
         if r >= 90:
-            vs.append(("rating", f"평가 {r}% {name}, 지금 {p} (-{off}%) 살까?", f"평가 {r}% 게임이", f"지금 {p}"))
+            vs.append(("rating", f"평가 {r}% {name}, 지금 {p} (-{off}%) 살까?", f"평가 {r}% 게임", f"지금 {p}"))
     return vs[(no or 0) % len(vs)]
 
 
@@ -89,8 +90,31 @@ def is_low(g):
     return bool(g.get("low_krw")) and g["off"] > 0 and g["price"] <= g["low_krw"] * 1.02
 
 
-def pick(games, history):
-    recent = set(str(h["app"]) for h in history)  # never feature the same game twice
+RUN_DAYS = (0, 2, 4, 6)  # Mon, Wed, Fri, Sun (KST)
+NO_REPEAT_DAYS = 30
+
+
+def recent_apps(today, days=NO_REPEAT_DAYS):
+    """Games shown in any of our shorts during the last days: no short uses them again."""
+    cut = (today - dt.timedelta(days=days)).isoformat(); out = set()
+    for kind in ("daily", "budget", "recommend"):
+        p = os.path.join(ROOT, "docs", kind, "history.json")
+        if os.path.exists(p):
+            for h in json.load(open(p, encoding="utf-8")):
+                if cut < h.get("date", "") < today.isoformat():
+                    out |= {str(a) for a in (h.get("apps") or [h.get("app")])}
+    return out
+
+
+def tell_workflow(made):
+    gho = os.environ.get("GITHUB_OUTPUT")
+    if gho:
+        with open(gho, "a") as fh:
+            fh.write(f"made={'true' if made else 'false'}\n")
+
+
+def pick(games, history, others=()):
+    recent = set(str(h["app"]) for h in history) | set(others)  # never feature the same game twice
     pool = [g for g in games if g.get("off", 0) >= 25 and (g.get("rating") or 0) >= 70 and g.get("reviews", 0) >= 2000
             and str(g["app"]) not in recent and not touchy(g)]
     if not pool:
@@ -146,8 +170,21 @@ def verdict_lines(g):
 
 
 # ---------- trailer clip (first ~1.7s of the short, muted) ----------
+def _on_stage(frames):
+    """16:9 frames -> 1080x1920 frames: the picture in a band over a dark blurred copy."""
+    out = []
+    for fr in frames:
+        bgf = fr.resize((W // 8, H // 8), Image.BILINEAR).filter(ImageFilter.GaussianBlur(4)).resize((W, H), Image.BILINEAR)
+        bgf = Image.blend(bgf, Image.new("RGB", (W, H), (10, 10, 15)), 0.55)
+        bgf.paste(fr, (0, (H - fr.height) // 2 - 40)); out.append(bgf)
+    return out
+
+
 def trailer_frames(app, seconds, fps):
     """Return a list of 1080x1920 RGB frames from the game's official Steam trailer (no audio), or None."""
+    wide = CL.action_clip(app, seconds, fps, tries=5, wide=True)[0]  # lively gameplay instead of title cards
+    if wide:
+        return _on_stage(wide)
     try:
         r = requests.get("https://store.steampowered.com/api/appdetails", params={"appids": app, "filters": "movies"},
                          headers=WS.UA, timeout=30)
@@ -219,7 +256,7 @@ def narration_text(g):
     else:
         mid = " 평가 좋은 게임이라 담아둘 만해요."
     ask = " 이 가격이면 산다, 안 산다? 댓글로 알려주세요!" if is_low(g) else " 지금 산다, 기다린다? 댓글로 알려주세요!"
-    return base + mid + ask + " 구독하면 매일 밤 9시에 받아봐요!"
+    return base + mid + ask + " 구독하고 다음 특가도 받아봐요!"
 
 
 def make_voice(text, out_wav):
@@ -326,8 +363,8 @@ def render(g, art, today, out_mp4, out_cover, no=None, sc=None):
     sd = sale_day(today)
     hook1 = f"{sd[0]} {sd[1]}일차 특가" if sd else "오늘의 스팀 특가"
     tag = f"픽셀팬트리 · 오늘의 특가 #{no}" if no else "픽셀팬트리 · 오늘의 특가"
-    hook = PB.Hook([PB.tall_art(g["app"]) or art],
-                   [(big, 150, WHITE, 300), (small, 120, YEL, 470), (g["name"], 92, WHITE, 1270), (won(g["price"]), 190, YEL, 1420)])
+    hook = PB.Hook([PB.tall_art(g["app"]) or art], [(big, 150, WHITE, 330), (g["name"], 76, WHITE, 1310), (won(g["price"]), 190, YEL, 1450)],
+                   clip=CL.best_clip([g["app"]], 2.0, FPS))
     hook2 = "역대 최저가" if low else "지금 살까? 기다릴까?"
     st = stamp("역대 최저가!", PINK) if low else stamp(f"-{g['off']}% 할인 중", BLUE)
     vl = verdict_lines(g)
@@ -385,12 +422,12 @@ def render(g, art, today, out_mp4, out_cover, no=None, sc=None):
             a = ease((t - t3) / 0.5)
             text_c(img, 480, "이 가격이면 산다? 안 산다?" if low else "지금 산다? 기다린다?", f(70, True), WHITE, a)
             text_c(img, 575, "댓글로 알려주세요!", f(56, True), (150, 170, 230), a)
-            text_c(img, 740, "매일 밤 9시", f(64, True), WHITE, a)
+            text_c(img, 740, "월·수·금·일 밤 9시", f(64, True), WHITE, a)
             text_c(img, 840, "오늘의 스팀 특가", f(96, True), YEL, a)
             b = ease((t - t3 - 0.4) / 0.5)
             if b > 0:
                 layer = Image.new("RGBA", (W, H), (0, 0, 0, 0)); ld = ImageDraw.Draw(layer); fu = f(58, True)
-                btn = "구독하고 매일 받아보기"
+                btn = "구독하고 특가 받아보기"
                 tw = ld.textlength(btn, font=fu); x0 = (W - tw) / 2 - 56
                 ld.rounded_rectangle([x0, 1010, x0 + tw + 112, 1130], 60, fill=PINK + (int(255 * b),))
                 ld.text(((W - tw) / 2, 1026), btn, font=fu, fill=WHITE + (int(255 * b),))
@@ -449,7 +486,7 @@ def texts(g, today, no=None, sc=None):
         title = title[:88] + "…"
     title += " #Shorts"
     lines = [f"오늘의 스팀 특가 #{no}: {name}" if no else f"오늘의 스팀 특가: {name}",
-             f"🎄 스팀 {sd[0]} {sd[1]}일차 — 세일 기간엔 매일 장바구니 챌린지도 올라와요!" if sd else "", "",
+             f"🎄 스팀 {sd[0]} {sd[1]}일차" if sd else "", "",
              f"💰 지금 {won(g['price'])} (정가 {won(g['regular'])}, -{g['off']}%)"]
     if g.get("low_krw"):
         lines.append(f"📉 역대 최저가 약 {won(g['low_krw'])}" + (" → 지금이 최저가 수준!" if low else ""))
@@ -464,7 +501,7 @@ def texts(g, today, no=None, sc=None):
     if ev:
         lines.append(f"📅 {ev}")
     lines += ["", "💬 " + ("이 가격이면 산다, 안 산다? 댓글로 알려주세요!" if low else "지금 산다, 기다린다? 댓글로 알려주세요!"),
-              "매일 밤 9시, 오늘의 스팀 특가를 하나씩 소개해요. 구독해 두면 좋은 세일을 놓치지 않아요 🔔", "",
+              "월·수·금·일 밤 9시, 오늘의 스팀 특가를 하나씩 소개해요. 구독해 두면 좋은 세일을 놓치지 않아요 🔔", "",
               "가격은 스팀 한국 스토어 기준이며 바뀔 수 있어요.", "",
               "#Shorts #스팀할인 #스팀세일 #게임할인 #스팀특가"]
     lines = [x for i, x in enumerate(lines) if not (x == "" and i > 0 and lines[i - 1] == "")]
@@ -476,13 +513,16 @@ def main():
     today = dt.datetime.now(KST).date()
     if len(sys.argv) > 1:
         today = dt.date.fromisoformat(sys.argv[1])  # testing
+    if today.weekday() not in RUN_DAYS and os.environ.get("FORCE_RUN") != "1":
+        print("not a deal day", today); tell_workflow(False); return
     with open(DATA, encoding="utf-8") as fh:
         games = json.load(fh)
     hist_path = os.path.join(OUT, "history.json")
     history = json.load(open(hist_path, encoding="utf-8")) if os.path.exists(hist_path) else []
-    picked = pick(games, history)
+    picked = pick(games, history, recent_apps(today))
     if not picked:
-        print("no game picked"); sys.exit(1)
+        print("no fresh game today, skipping"); tell_workflow(False); return
+    tell_workflow(True)
     g, sc = picked
     art = WS.load_art(g["app"])
     ds = today.isoformat()

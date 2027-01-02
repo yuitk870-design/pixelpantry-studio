@@ -1,5 +1,5 @@
 """'만 원 장바구니' Short for 픽셀팬트리 | 스팀 특가·추천 (Pixel Pantry).
-Mon/Wed/Fri (KST), or every day during a big Steam sale: with a fixed budget (₩5,000 / ₩10,000 / ₩20,000, rotating), fill a cart with the best-reviewed
+Tue/Sat (KST): with a fixed budget (₩5,000 / ₩10,000 / ₩20,000, rotating), fill a cart with the best-reviewed
 Steam games on sale. Deliberately a different look from the card-style shorts: gameplay trailer in the middle,
 retro game-shop wallet HUD, big centred captions, pop-in stickers and a cart shelf that fills up.
 Writes docs/budget/<date>.mp4, <date>_thumb.jpg, latest.json, latest_title.txt, latest_caption.txt, history.json.
@@ -13,6 +13,7 @@ import weekly_shorts as WS
 import daily_short as DS
 import pantry_badges as PB
 import tts
+import clips as CL
 
 ROOT = WS.ROOT
 OUT = os.path.join(ROOT, "docs", "budget")
@@ -24,7 +25,7 @@ YEL, PINK, GREEN, BLACK = (255, 214, 10), (255, 45, 135), (34, 197, 94), (16, 12
 KST = dt.timezone(dt.timedelta(hours=9))
 BUDGETS = [10000, 5000, 20000]
 SAY_BUDGET = {5000: "오천 원", 10000: "만 원", 20000: "이만 원"}
-RUN_DAYS = (0, 2, 4)  # Mon, Wed, Fri (KST)
+RUN_DAYS = (1, 5)  # Tue, Sat (KST)
 BAND_Y = 600  # top of the gameplay band
 
 
@@ -187,7 +188,8 @@ def render(games, arts, budget, today, out_mp4):
     rating = [sticker(f"평가 {g['rating']}%", f(40), GREEN, WHITE, rot=4, pad=(26, 10)) if g.get("rating") else None for g in games]
     cart = cart_icon(); cn = coin()
     hook = PB.Hook([PB.tall_art(g["app"]) or a for g, a in zip(games, arts)] if len(games) == 4 else arts,
-                   [(won(budget) + "으로", 210, YEL, 800), ("게임 몇 개 살까?", 150, WHITE, 1000)])
+                   [(won(budget) + "으로", 210, YEL, 340), ("몇 개 살까?", 150, WHITE, 530)],
+                   clip=CL.best_clip([g["app"] for g in games], 2.2, FPS))
     collage = Image.new("RGB", (W, 640), (20, 18, 30))
     for i, a in enumerate(arts[:4]):
         cw = W // 2 if len(arts) > 1 else W
@@ -266,7 +268,7 @@ def render(games, arts, budget, today, out_mp4):
             b = ease((lt - 0.8) / 0.4)
             if b > 0:
                 layer = Image.new("RGBA", (W, H), (0, 0, 0, 0)); ld = ImageDraw.Draw(layer); fu = f(54)
-                btn = "구독하고 매일 장바구니 보기" if sd else "구독하고 월·수·금 장바구니 보기"
+                btn = "구독하고 화·토 장바구니 보기"
                 tw = ld.textlength(btn, font=fu); x0 = (W - tw) / 2 - 50
                 ld.rounded_rectangle([x0, 1110, x0 + tw + 100, 1220], 55, fill=PINK + (int(255 * b),), outline=BLACK + (int(255 * b),), width=5)
                 ld.text(((W - tw) / 2, 1165), btn, font=fu, fill=WHITE + (int(255 * b),), anchor="lm")
@@ -361,7 +363,7 @@ def texts(games, budget, today):
         lines.append(f"{i}. {g['name']} — {won(g['price'])} (-{g['off']}%){extra}")
     lines += ["", f"합계 {won(total)} · 남은 돈 {won(budget - total)}", "",
               f"💬 여러분이라면 {won(budget)}으로 뭘 담을래요? 댓글로 알려주세요!",
-              ("세일 끝날 때까지 매일" if sd else "매주 월·수·금") + " 장바구니 챌린지, 매일 밤 9시 오늘의 스팀 특가를 올려요. 구독해 두면 좋은 세일을 놓치지 않아요 🔔", "",
+              "매주 화·토 장바구니 챌린지, 월·수·금·일 밤 9시 오늘의 스팀 특가를 올려요. 구독해 두면 좋은 세일을 놓치지 않아요 🔔", "",
               "가격은 스팀 한국 스토어 기준이며 바뀔 수 있어요.", "",
               "#Shorts #스팀할인 #스팀세일 #게임추천 #만원게임 #스팀게임추천"]
     return title, "\n".join(lines)
@@ -372,23 +374,18 @@ def main():
     today = dt.datetime.now(KST).date()
     if len(sys.argv) > 1:
         today = dt.date.fromisoformat(sys.argv[1])  # testing
-    made = bool(DS.sale_day(today)) or today.weekday() in RUN_DAYS or os.environ.get("FORCE_RUN") == "1"
-    gho = os.environ.get("GITHUB_OUTPUT")
-    if gho:
-        with open(gho, "a") as fh:
-            fh.write(f"made={'true' if made else 'false'}\n")
-    if not made:
-        print("not a budget day", today); return
+    if today.weekday() not in RUN_DAYS and os.environ.get("FORCE_RUN") != "1":
+        print("not a budget day", today); DS.tell_workflow(False); return
     games = json.load(open(DATA, encoding="utf-8"))
     hist_path = os.path.join(OUT, "history.json")
     history = json.load(open(hist_path, encoding="utf-8")) if os.path.exists(hist_path) else []
     ds = today.isoformat()
     prev = [h for h in history if h.get("date") != ds]
     budget = BUDGETS[len(prev) % len(BUDGETS)]
-    recent = set(str(a) for h in prev[-6:] for a in h.get("apps", []))
-    picked = pick(games, budget, recent)
+    picked = pick(games, budget, DS.recent_apps(today))
     if len(picked) < 2:
-        print("not enough games"); sys.exit(1)
+        print("not enough fresh games, skipping"); DS.tell_workflow(False); return
+    DS.tell_workflow(True)
     arts = [WS.load_art(g["app"]) for g in picked]
     mp4 = os.path.join(OUT, f"{ds}.mp4")
     dur = render(picked, arts, budget, today, mp4)

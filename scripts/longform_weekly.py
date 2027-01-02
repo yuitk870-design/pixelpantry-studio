@@ -29,13 +29,13 @@ RATE = "+15%"  # with tts default voice (현수) and pitch +6Hz
 KINDS = {
     "weekly": {"head": "이번 주 스팀 세일", "short": "이번 주 스팀 세일 TOP {n}", "recap": "이번 주 TOP {n} 정리",
                "intro": "안녕하세요, 픽셀팬트리예요! 이번 주 스팀 세일에서 팬트리 스코어로 고른 탑 {nw}! {n}위부터 바로 시작할게요! ",
-               "outro_mid": "매일 밤 9시에는 오늘의 특가 쇼츠, 매주 일요일에는 주간 총정리가 올라와요. ",
+               "outro_mid": "월, 수, 금, 일 밤 9시에는 오늘의 특가 쇼츠, 매주 일요일에는 주간 총정리가 올라와요. ",
                "title": "이번 주 스팀 세일 TOP {n} — {top} | 팬트리 스코어 ({week})",
                "title2": "이번 주 스팀 세일 TOP {n} | 팬트리 스코어 ({week})",
                "lead": "팬트리 스코어로 고른 이번 주 스팀 세일 TOP {n}이에요.", "tags": "#스팀할인 #스팀세일 #게임할인 #스팀특가 #팬트리스코어"},
     "winter": {"head": "스팀 겨울 세일", "short": "스팀 겨울 세일 꼭 살 게임 TOP {n}", "recap": "겨울 세일 TOP {n} 정리",
                "intro": "스팀 겨울 세일, 아직 안 늦었어요! 픽셀팬트리가 팬트리 스코어로 고른, 이번 겨울 꼭 살 게임 탑 {nw}! {n}위부터 바로 갑니다! ",
-               "outro_mid": "세일 기간에 놓치지 마시고, 매일 밤 9시 오늘의 특가 쇼츠도 챙겨 보세요. ",
+               "outro_mid": "세일 기간에 놓치지 마시고, 밤 9시 오늘의 특가 쇼츠도 챙겨 보세요. ",
                "title": "스팀 겨울 세일 꼭 살 게임 TOP {n} — {top} | 팬트리 스코어 ({year})",
                "title2": "스팀 겨울 세일 꼭 살 게임 TOP {n} | 팬트리 스코어 ({year})",
                "lead": "팬트리 스코어로 고른 스팀 겨울 세일 꼭 살 게임 TOP {n}이에요. 세일 끝나기 전에 챙기세요!",
@@ -378,7 +378,7 @@ def outro_bg(top, week, K):
         d.text((x + 815, y + c), f"{r['total']}점 · {won(r['price'])}", font=f(int(bh * 0.34)), fill=NAVY, anchor="rm")
     d.rounded_rectangle([560, 800, 1360, 910], 55, fill=PINK, outline=NAVY, width=5)
     d.text((960, 855), "구독하고 매주 받아보기", font=f(56), fill=WHITE, anchor="mm")
-    d.text((960, 975), "매일 밤 9시 오늘의 특가 쇼츠 · 매주 일요일 주간 총정리", font=f(40), fill=NAVY, anchor="mm")
+    d.text((960, 975), "월·수·금·일 밤 9시 오늘의 특가 쇼츠 · 매주 일요일 주간 총정리", font=f(40), fill=NAVY, anchor="mm")
     d.text((960, 1040), "픽셀팬트리 · @pixelpantryhq", font=g11(32), fill=GRAY, anchor="mm")
     return im
 
@@ -533,7 +533,7 @@ def main():
     lines += [f"{mmss(t)} {c}" for t, c in chapters]
     lines += ["", "📋 " + K["short"].format(n=n)]
     lines += [f"{i + 1}위 {r['name']} — {won(r['price'])} (-{r['off']}%) · {r['total']}점 {r['grade']}" for i, r in enumerate(top)]
-    lines += ["", "매일 밤 9시 오늘의 특가 쇼츠, 매주 일요일 주간 총정리를 올려요. 구독해 두면 좋은 세일을 놓치지 않아요 🔔",
+    lines += ["", "월·수·금·일 밤 9시 오늘의 특가 쇼츠, 매주 일요일 주간 총정리를 올려요. 구독해 두면 좋은 세일을 놓치지 않아요 🔔",
               "💬 팬트리 스코어로 점수 매겨줬으면 하는 게임을 댓글로 알려주세요! 다음 영상 만들 때 참고할게요.", "",
               f"가격은 {today.month}월 {today.day}일 스팀 한국 스토어 기준이며 바뀔 수 있어요.",
               "플레이 시간·동시 접속자는 SteamSpy, 스팀덱 호환은 스팀 공개 정보 기준이에요.", "",
